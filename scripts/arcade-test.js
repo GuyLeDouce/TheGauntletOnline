@@ -29,6 +29,16 @@ function unit() {
 
   // practice mode: no wallet, no debit, no buy, state clamped
   const { practiceSpin, PracticeError } = require("../server/arcade/practice");
+  // runtimes without a global WebCrypto must still work (production regression)
+  const savedCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  Object.defineProperty(globalThis, "crypto", { value: undefined, configurable: true });
+  try {
+    practiceSpin({ bet: 25, state: {} });
+    const NL = createLedger({ ...ON, ARCADE_TEST_SEED: "1" });
+    const na = NL.seedAccount();
+    NL.exchange(na, { requestId: rid(), direction: "buy-credits", amount: 10 });
+    NL.mawSpin(na, { bet: 25, revision: 0, request: rid() });
+  } finally { if (savedCrypto) Object.defineProperty(globalThis, "crypto", savedCrypto); }
   const pr = practiceSpin({ bet: 25, state: {} });
   assert.strictEqual(pr.state.balance, 0);
   assert.strictEqual(pr.practice, true);

@@ -10,6 +10,7 @@
   original live game's settings.
 */
 
+const nodeCrypto = require("crypto");
 const MawEngine = require("./maw/engine");
 const { getMawRules } = require("./maw/config");
 
@@ -31,7 +32,8 @@ function practiceSpin(body, draw) {
   const rules = PRACTICE_RULES;
   const input = body.state && typeof body.state === "object" ? body.state : {};
   const free = int(input.free, 0, MAX_FREE);
-  const rng = draw || undefined;
+  // Node crypto, not the engine default: older Node runtimes have no global WebCrypto.
+  const rng = draw || ((n) => nodeCrypto.randomInt(n));
   const ext = rules.extendedLadder;
   const next = { balance: 0, bet: rules.defaultBet, free: 0, last: 0, bonusTotal: 0, charges: {}, revision: int(input.revision, 0, 1e9) + 1, portalWaves: 0, roundPaid: 0 };
   let packet;
