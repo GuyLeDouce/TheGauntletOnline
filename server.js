@@ -5,6 +5,8 @@ const crypto = require("crypto");
 
 const db = require("./server/db");
 const { handleTestArcade, handleArcadePublic } = require("./server/arcade/routes");
+const { createBridge: createUglyDexBridge, isBridgePath: isUglyDexBridgePath } = require("./server/arcade/uglydex-bridge");
+const uglyDexBridge = createUglyDexBridge();
 const { handleDiscordCallback, isDiscordConfigured, startDiscordAuth } = require("./server/discord-auth");
 const {
   CASHOUT_CHECKPOINTS,
@@ -739,6 +741,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     const requestUrl = new URL(req.url, "http://localhost");
+    if (isUglyDexBridgePath(requestUrl.pathname)) {
+      await uglyDexBridge.handle(req, res);
+      return;
+    }
     if (requestUrl.pathname.startsWith("/api/arcade/")) {
       await handleArcadePublic(req, res, requestUrl, parseRequestBody);
       return;

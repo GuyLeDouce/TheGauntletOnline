@@ -793,6 +793,56 @@ async function getLeaderboard(period = "all-time", limit = 100, clientId = null)
   return { entries, currentPlayer: clientId ? entries.find((entry) => entry.clientId === clientId) || null : null };
 }
 
+// Read-only summary for the UglyDex admin bridge. Uses the existing leaderboard
+// table and the same ordering as getLeaderboard(); never writes. A Discord id can
+// own several client_id rows (one per browser), so runs are summed, the best score
+// is the maximum and the rank is the best all-time placement. Unknown stays null.
+async function getInsquigniationSummaryByDiscord(discordUserId) {
+  const empty = { runs: null, bestScore: null, rank: null };
+  if (!/^\d{17,20}$/.test(String(discordUserId))) return empty;
+  if (!pool) {
+    const mine = [...memory.leaderboard.values()].filter((entry) => entry.discordUserId === discordUserId);
+    if (!mine.length) return empty;
+    const ranked = [...memory.leaderboard.values()]
+      .filter((entry) => entry.rewardRunsTotal > 0)
+      .sort((a, b) =>
+        b.fullClears - a.fullClears ||
+        b.bestCharmEver - a.bestCharmEver ||
+        b.bestQuestionReached - a.bestQuestionReached ||
+        b.totalCharmEarned - a.totalCharmEarned ||
+        Date.parse(a.updatedAt) - Date.parse(b.updatedAt)
+      );
+    const places = mine.map((entry) => ranked.indexOf(entry) + 1).filter((n) => n > 0);
+    return {
+      runs: mine.reduce((sum, entry) => sum + (entry.runsTotal || 0), 0),
+      bestScore: Math.max(...mine.map((entry) => entry.bestCharmEver || 0)),
+      rank: places.length ? Math.min(...places) : null
+    };
+  }
+  await ensureDbReady();
+  const result = await pool.query(
+    `
+    WITH ranked AS (
+      SELECT client_id, discord_user_id, runs_total, best_charm_ever, reward_runs_total,
+        CASE WHEN reward_runs_total > 0 THEN ROW_NUMBER() OVER (
+          PARTITION BY (reward_runs_total > 0)
+          ORDER BY full_clears DESC, best_charm_ever DESC, best_question_reached DESC, total_charm_earned DESC, updated_at ASC
+        ) END AS placement
+      FROM ugly_interview_leaderboard
+    )
+    SELECT COALESCE(SUM(runs_total), 0)::int AS runs,
+      COALESCE(MAX(best_charm_ever), 0)::int AS best,
+      MIN(placement)::int AS rank,
+      COUNT(*)::int AS rows
+    FROM ranked WHERE discord_user_id = $1
+    `,
+    [discordUserId]
+  );
+  const row = result.rows[0];
+  if (!row || !row.rows) return empty;
+  return { runs: row.runs, bestScore: row.best, rank: row.rank === null ? null : Number(row.rank) };
+}
+
 module.exports = {
   checkDb,
   createPayout,
@@ -801,6 +851,7 @@ module.exports = {
   getActiveRewardRun,
   getActiveRun,
   getAdminPayouts,
+  getInsquigniationSummaryByDiscord,
   getLeaderboard,
   getLatestWalletScan,
   getPayouts,
