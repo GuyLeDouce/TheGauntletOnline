@@ -10,6 +10,8 @@ const opening = [[0,2,1],[3,1,5],[1,4,0],[6,0,3],[4,3,2]];
 let buyMultiple=20;
 let bets = [5,10,25,50,100,250,500,1000];
 let playerName='', playerDay='';
+const UNIT=()=>window.MAW_PRACTICE?'practice points':'credits';
+const balText=n=>window.MAW_PRACTICE?'Practice':fmt(n);
 const fresh=()=>({balance:0,bet:25,free:0,last:0,bonusTotal:0,charges:{},revision:0});
 let archive=[];
 try {
@@ -51,19 +53,19 @@ function draw(grid) {
   $('reels').setAttribute('aria-label',grid.map((col,i)=>'Reel '+(i+1)+': '+col.map(id=>symbols[id][0]).join(', ')).join('. '));
 }
 function refresh(){
-  const notice=document.getElementById('fundsNotice');if(notice)notice.hidden=!playerName||state.free>0||state.balance>=state.bet;
+  const notice=document.getElementById('fundsNotice');if(notice)notice.hidden=window.MAW_PRACTICE||!playerName||state.free>0||state.balance>=state.bet;
   paintCharge(state.charges[state.bet]);
   for(const id of ['archive','info','paytable'])$(id).disabled=busy;
   $('identity').disabled=busy||autoLeft>0;
   const lock=busy || state.free>0 || autoLeft>0;
-  $('balance').textContent=fmt(state.balance);$('bet').textContent=fmt(state.bet);
+  $('balance').textContent=balText(state.balance);$('bet').textContent=fmt(state.bet);
   $('lastWin').textContent=fmt(state.last);
   $('spintext').textContent=busy?'SPINNING':state.free?'FREE SPIN':'SPIN';
   $('minus').disabled=lock||state.bet===bets[0];$('plus').disabled=$('max').disabled=lock||state.bet===bets.at(-1);
   $('spin').disabled=busy||autoLeft>0||!playerName;$('auto').disabled=state.free>0||!playerName||(busy&&!autoLeft);
   $('auto').textContent=autoLeft?'■ Stop ('+autoLeft+')':'⟳ Auto spin';
   $('frenzyEntry').disabled=!playerName||busy||state.free>0||autoLeft>0||buyMultiple===null||state.balance<buyMultiple*state.bet;
-  $('frenzyPrice').textContent=buyMultiple===null?'Natural scatters only':'Buy · '+fmt(buyMultiple*state.bet)+' credits';
+  $('frenzyPrice').textContent=buyMultiple===null?(window.MAW_PRACTICE?'Not in practice · portals only':'Natural scatters only'):'Buy · '+fmt(buyMultiple*state.bet)+' credits';
 }
 function stopAuto(){clearTimeout(autoTimer);autoLeft=0;refresh();}
 function openDialog(html){
@@ -90,7 +92,7 @@ async function rupture(factor,bet){
   paintCharge(3);ArcadeAudio.effect('maw');
   await wait(reduced?180:760);
   layer.classList.add('burst');$('ruptureFactor').textContent=factor+'×';
-  $('ruptureAward').textContent=fmt(bet)+' bet × '+factor+' = +'+fmt(bet*factor)+' credits';
+  $('ruptureAward').textContent=fmt(bet)+' bet × '+factor+' = +'+fmt(bet*factor)+' '+UNIT();
   ArcadeAudio.effect('overload');
   await wait(reduced?1100:2100);
   layer.hidden=true;
@@ -150,7 +152,7 @@ async function tumble(result){
 function revealPayout(title,credits,bet,detail){
   $('payoutTitle').textContent=title;
   $('payoutMultiple').textContent=fmt(credits/bet)+'×';
-  $('payoutCredits').textContent=fmt(credits)+' credits won';
+  $('payoutCredits').textContent=fmt(credits)+' '+UNIT()+(window.MAW_PRACTICE?' (practice)':' won');
   $('payoutDetail').textContent=detail;
   $('payoutReveal').hidden=false;
 }
@@ -170,7 +172,7 @@ async function play(portalOnly=false,buyFrenzy=false,quotedMultiple=buyMultiple)
   $('spin').disabled=true;refresh();
   paintCharge(priorCharge);
   // Keep the settled credit changes hidden until the reels have stopped.
-  $('balance').textContent=fmt(state.balance-result.totalWin);$('lastWin').textContent='—';
+  $('balance').textContent=balText(state.balance-result.totalWin);$('lastWin').textContent='—';
   message(free?'Feeding Frenzy · The Maw is watching':'Reels in motion…');
   ArcadeAudio.effect('spin');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -226,7 +228,7 @@ async function play(portalOnly=false,buyFrenzy=false,quotedMultiple=buyMultiple)
       return;
     }
     revealPayout('MAX WIN HIT',cap,settledBet,free?'Feeding Frenzy complete · full round payout':'Maximum round payout');
-    message('MAX WIN HIT · '+fmt(E.MAX_WIN)+'× · '+fmt(cap)+' credits for this round');
+    message('MAX WIN HIT · '+fmt(E.MAX_WIN)+'× · '+fmt(cap)+' '+UNIT()+' for this round');
     loadRanks();
     return;
   }
@@ -241,7 +243,7 @@ async function play(portalOnly=false,buyFrenzy=false,quotedMultiple=buyMultiple)
   loadRanks();
   if(result.freeAward){stopAuto();message(free?'Portal retrigger · +2 free spins · '+remaining+' remaining':'Portal open · 3 automatic free spins');schedulePortal();return;}
   if(free&&remaining){schedulePortal();return;}
-  if(free&&!remaining)message('Frenzy complete · '+fmt(state.bonusTotal)+' credits in bonus wins');
+  if(free&&!remaining)message('Frenzy complete · '+fmt(state.bonusTotal)+' '+UNIT()+' in bonus wins');
   if(autoLeft){autoLeft--;refresh();if(autoLeft)autoTimer=setTimeout(()=>play(),900);}
 }
 $('spin').onclick=()=>play();

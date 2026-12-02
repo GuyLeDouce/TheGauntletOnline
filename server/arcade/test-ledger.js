@@ -27,7 +27,10 @@ class ArcadeError extends Error {
 
 function isEnabled(env = process.env) {
   // Structurally refuses to run next to a live database or when marked production.
-  return env.ARCADE_TEST_EXCHANGE === "1" && !env.DATABASE_URL && env.ARCADE_PRODUCTION !== "1";
+  // Fails closed: any sign of a real deployment (database, live Discord or wallet credentials, production
+  // flags) keeps the test ledger off even if ARCADE_TEST_EXCHANGE is set by mistake.
+  const live = ["DATABASE_URL", "DATABASE_URL_LEADERBOARD", "DISCORD_CLIENT_SECRET", "ALCHEMY_API_KEY", "ADMIN_SECRET"].some((k) => env[k]);
+  return env.ARCADE_TEST_EXCHANGE === "1" && !live && env.ARCADE_PRODUCTION !== "1" && env.NODE_ENV !== "production";
 }
 
 function torontoDay(date = new Date()) {

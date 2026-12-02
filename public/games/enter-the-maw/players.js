@@ -47,6 +47,7 @@ async function settleSpin(portalOnly=false,buyFrenzy=false,quotedMultiple=20){
     throw e;
   }
 }
+document.getElementById('modeBadge').textContent='TEST ONLY · NO REAL VALUE';document.getElementById('acctTitle').textContent='Your test wallet';document.getElementById('acctNote').textContent='Credits here are play money on a fake ledger. They start at zero.';
 function identity(){
   $('identity').textContent=playerName?'New test account':'Test wallet unavailable';
   $('who').textContent=playerName?'Playing as '+playerName:'';

@@ -21,7 +21,22 @@ function unit() {
   assert.strictEqual(createLedger({}).enabled, false);
   assert.strictEqual(createLedger({ ...ON, DATABASE_URL: "postgres://x" }).enabled, false, "must refuse next to a database");
   assert.strictEqual(createLedger({ ...ON, ARCADE_PRODUCTION: "1" }).enabled, false, "must refuse in production");
+  for (const k of ["DATABASE_URL_LEADERBOARD", "DISCORD_CLIENT_SECRET", "ALCHEMY_API_KEY", "ADMIN_SECRET"]) {
+    assert.strictEqual(createLedger({ ...ON, [k]: "x" }).enabled, false, `must refuse when ${k} is set`);
+  }
+  assert.strictEqual(createLedger({ ...ON, NODE_ENV: "production" }).enabled, false, "must refuse in NODE_ENV=production");
   throwsCode(() => createLedger({}).sessionAccount(""), "disabled");
+
+  // practice mode: no wallet, no debit, no buy, state clamped
+  const { practiceSpin, PracticeError } = require("../server/arcade/practice");
+  const pr = practiceSpin({ bet: 25, state: {} });
+  assert.strictEqual(pr.state.balance, 0);
+  assert.strictEqual(pr.practice, true);
+  assert.throws(() => practiceSpin({ bet: 25, buyFrenzy: true }), PracticeError);
+  assert.throws(() => practiceSpin({ bet: 7 }), PracticeError);
+  assert.throws(() => practiceSpin({ bet: 25, portalOnly: true, state: { free: 0 } }), PracticeError);
+  assert.throws(() => practiceSpin({ bet: 25, state: { free: 3, bet: 25 } }), PracticeError, "bonus needs portalOnly");
+  for (let i = 0; i < 500; i++) { const r = practiceSpin({ bet: 100, state: { charges: { 100: 99 }, free: 1e9 } }).state; assert(r.free <= 60 && r.balance === 0); }
 
   // zero opening balance, no seed by default
   const L = createLedger(ON);
@@ -101,8 +116,9 @@ function unit() {
 
 async function http() {
   const port = String(3400 + Math.floor(Math.random() * 200));
-  const env = { ...process.env, PORT: port, DATABASE_URL: "", DATABASE_URL_LEADERBOARD: "", ...ON, ARCADE_TEST_SEED: "1" };
+  const env = { ...process.env, PORT: port, DATABASE_URL_LEADERBOARD: "", ...ON, ARCADE_TEST_SEED: "1" };
   delete env.DATABASE_URL;
+  delete env.NODE_ENV;
   const child = spawn(process.execPath, ["server.js"], { cwd: path.join(__dirname, ".."), env, stdio: "ignore" });
   const base = `http://127.0.0.1:${port}`;
   try {
@@ -132,8 +148,45 @@ async function http() {
   } finally { child.kill(); }
 }
 
+// Production-like server: flags set by mistake must still leave every test endpoint closed.
+async function production() {
+  const port = String(3600 + Math.floor(Math.random() * 200));
+  const env = { ...process.env, PORT: port, NODE_ENV: "production", DATABASE_URL_LEADERBOARD: "", ...ON, ARCADE_TEST_SEED: "1" };
+  delete env.DATABASE_URL;
+  const child = spawn(process.execPath, ["server.js"], { cwd: path.join(__dirname, ".."), env, stdio: "ignore" });
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    for (let i = 0; i < 40; i++) { try { if ((await fetch(`${base}/health`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
+    const post = (p, body) => fetch(base + p, { method: "POST", redirect: "manual", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    const st = await (await fetch(`${base}/api/arcade/status`)).json();
+    assert.strictEqual(st.testWallet, false);
+    assert.strictEqual(st.wallet.exchange, "disabled");
+    assert.strictEqual(st.realValue, false);
+    for (const p of ["status", "session", "ledger", "maw/session"]) assert.strictEqual((await fetch(`${base}/api/test-arcade/${p}`)).status, 404, p);
+    for (const p of ["session/reset", "seed-account", "exchange", "limits", "maw/spin"]) assert.strictEqual((await post(`/api/test-arcade/${p}`, { requestId: rid(), direction: "buy-credits", amount: 5 })).status, 404, p);
+    assert.strictEqual((await post("/api/arcade/maw/practice/spin", { bet: 25, buyFrenzy: true })).status, 409);
+    assert.strictEqual((await post("/api/arcade/maw/practice/spin", { bet: 3 })).status, 400);
+    const ok = await post("/api/arcade/maw/practice/spin", { bet: 25, state: {} });
+    assert.strictEqual(ok.status, 200);
+    const j = await ok.json();
+    assert.strictEqual(j.state.balance, 0);
+    assert.strictEqual(j.practice, true);
+    assert(!ok.headers.get("set-cookie"), "practice must not set cookies");
+    for (const p of ["/", "/wallet/", "/games/enter-the-maw/", "/games/insquigniation/"]) assert.strictEqual((await fetch(base + p)).status, 200, p);
+    // InSquigniation API compatibility is unchanged
+    const cfg = await fetch(`${base}/api/config`); assert.strictEqual(cfg.status, 200);
+    const oauth = await fetch(`${base}/?discord=failed`, { redirect: "manual" });
+    assert.strictEqual(oauth.headers.get("location"), "/games/insquigniation/?discord=failed");
+    // no runtime dependency on the original ChatGPT-hosted site
+    const dir = path.join(__dirname, "../public");
+    const scan = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? scan(path.join(d, e.name)) : /\.(html|js|css)$/.test(e.name) ? [path.join(d, e.name)] : []);
+    for (const f of scan(dir)) assert(!/chatgpt\.site|chatgpt\.com/i.test(fs.readFileSync(f, "utf8")), `${f} references chatgpt`);
+  } finally { child.kill(); }
+}
+
 (async () => {
   unit();
   await http();
+  await production();
   console.log("Arcade test passed.");
 })().catch((e) => { console.error(e.stack || e.message); process.exit(1); });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Test wallet · UGLY ARCADE</title>
+<title>Wallet · UGLY ARCADE</title>
 <link rel="icon" href="/assets/uglydex/logo.png">
 <link rel="stylesheet" href="/arcade/arcade.css">
 </head>
@@ -17,15 +17,44 @@
     <a class="ua-title" href="/"><span class="ua-eyebrow">Ugly Labs</span><span class="ua-name">UGLY ARCADE</span></a>
   </div>
   <nav class="ua-nav" aria-label="Arcade">
-    <a href="/">Lobby</a><a href="/games/insquigniation/">InSquigniation</a><a href="/games/enter-the-maw/">Enter The Maw</a><a href="/wallet/" aria-current="page">Test wallet</a>
+    <a href="/">Lobby</a><a href="/games/insquigniation/">InSquigniation</a><a href="/games/enter-the-maw/">Enter The Maw</a><a href="/wallet/" aria-current="page">Wallet</a>
   </nav>
   <div class="ua-tools">
-    <a class="ua-balances" id="uaBalances" href="/wallet/" aria-label="Test balances, open the test wallet"><span class="ua-bal ua-bal--off"><small>Test wallet</small><strong>Loading</strong></span></a>
+    <a class="ua-balances" id="uaBalances" href="/wallet/" aria-label="Wallet status"><span class="ua-bal ua-bal--off"><small>Wallet</small><strong>Loading</strong></span></a>
     <a class="ua-dex" href="https://uglydex.com/">Back to UglyDex</a>
   </div>
 </header>
 <p class="ua-testbar" id="uaTestbar" hidden><b>TEST ONLY</b><span>Fake test ledger. Test credits and TEST-CHARM have no value and cannot be redeemed.</span></p>
 <main id="main">
+<section id="prodMode">
+<div class="ua-hero" style="grid-template-columns:1fr;padding-bottom:0"><div>
+<span class="ua-eyebrow">Wallet status</span><h1 style="font-size:clamp(2.4rem,6vw,4.2rem)">Wallet unavailable</h1>
+<p class="ua-lede">There is no arcade wallet yet. Enter The Maw is free practice with no balance and no prizes, and InSquigniation keeps its own rewards flow.</p></div></div>
+<div class="ua-wallet">
+<section class="ua-card" aria-labelledby="pw-h">
+  <span class="ua-label">Balances</span><h2 id="pw-h">Arcade credits and CHARM</h2>
+  <div class="ua-balance-pair">
+    <div><small>Arcade credits</small><strong>Unavailable</strong><em>No wallet is connected</em></div>
+    <div class="charm"><small>CHARM</small><strong>Unavailable</strong><em>Not connected to this arcade</em></div>
+  </div>
+  <div class="ua-form" aria-describedby="pw-reason">
+    <label>Exchange direction</label>
+    <div class="ua-seg"><button type="button" disabled aria-pressed="true">CHARM to credits</button><button type="button" disabled aria-pressed="false">Credits to CHARM</button></div>
+    <label for="pw-amount">Amount</label>
+    <input id="pw-amount" disabled placeholder="Unavailable">
+    <button class="ua-btn ua-btn--primary" type="button" disabled>Exchange disabled</button>
+    <p class="ua-msg" id="pw-reason">The exchange is switched off pending owner approval, legal and age review, and a secure CHARM integration. No rate, fee or limit has been set.</p>
+  </div>
+</section>
+<section class="ua-card" style="border-top-color:var(--yellow)" aria-labelledby="pw2-h">
+  <span class="ua-label">What this means</span><h2 id="pw2-h">Practice only</h2>
+  <p>CHARM can be redeemed for NFTs, so it is not treated as play money. Until a secure, reviewed integration exists, nothing here touches real CHARM.</p>
+  <p>Practice outcomes are shown in practice points. They are not saved, cannot be converted and are not prizes.</p>
+  <div class="ua-game-cta"><a class="ua-btn ua-btn--primary" href="/games/enter-the-maw/">Play practice</a><a class="ua-btn" href="/">Back to the lobby</a></div>
+</section>
+</div>
+</section>
+<div id="testMode" hidden>
 <div class="ua-hero" style="grid-template-columns:1fr;padding-bottom:0"><div>
 <span class="ua-eyebrow">Test only</span><h1 style="font-size:clamp(2.4rem,6vw,4.2rem)">Test wallet</h1>
 <p class="ua-lede">A fake exchange between TEST-CHARM and arcade credits. Nothing here is real CHARM, nothing can be redeemed, and every account opens at zero.</p></div></div>
@@ -71,6 +100,7 @@
   <span class="ua-label">Fake ledger</span><h2 id="led-h">Entries</h2>
   <ul class="ua-ledger" id="ledger"><li><span class="ua-skeleton" style="width:60%"></span></li></ul>
 </section>
+</div>
 </div>
 </div>
 </main>
@@ -148,7 +178,10 @@
   });
   $("fresh").onclick=function(){api("/session/reset",{}).then(function(){msg($("msg"),"");load()}).catch(function(err){msg($("msg"),err.message,"err")})};
   $("seed").onclick=function(){api("/seed-account",{}).then(function(){load()}).catch(function(err){msg($("msg"),err.message,"err")})};
-  load();
+  fetch("/api/arcade/status",{cache:"no-store"}).then(function(r){return r.json()}).then(function(st){
+    if(!st.testWallet)return;
+    $("prodMode").hidden=true;$("testMode").hidden=false;load();
+  }).catch(function(){});
 })();
 </script>
 </body>

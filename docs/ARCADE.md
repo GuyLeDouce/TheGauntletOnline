@@ -1,6 +1,16 @@
-# UGLY ARCADE (preview branch)
+# UGLY ARCADE
 
-Home of the Squigs Online Games. Draft work on `agent/ui-overhaul`. Nothing here is deployed to production, and nothing touches UglyDex or the original Enter the Maw site.
+Home of the Squigs Online Games. Nothing here touches UglyDex, the original Enter the Maw site, real CHARM, or the existing database.
+
+## Production behaviour (default, no flags)
+
+- Lobby, InSquigniation (unchanged gameplay, auth, rewards, leaderboard and API) and Enter The Maw **free practice**.
+- Practice has no wallet, no balance, no credits, no CHARM and no prizes. `POST /api/arcade/maw/practice/spin` runs the public engine once and returns a result in "practice points"; it never debits or credits anything, sets no cookie and stores nothing. The browser sends back its own bonus state, which the server clamps. Buying the Feeding Frenzy is refused. Rate limit: 120 spins per minute per IP.
+- `/wallet/` shows the wallet as unavailable and the exchange controls disabled, with the reason.
+- `GET /api/arcade/status` is the only status endpoint. In production it reports `testWallet:false`, `exchange:"disabled"`.
+- The test ledger fails closed. `/api/test-arcade/*` answers 404 (every method, including status) unless **all** hold: `ARCADE_TEST_EXCHANGE=1`; none of `DATABASE_URL`, `DATABASE_URL_LEADERBOARD`, `DISCORD_CLIENT_SECRET`, `ALCHEMY_API_KEY`, `ADMIN_SECRET` is set; `ARCADE_PRODUCTION` is not `1`; `NODE_ENV` is not `production`. The production service has a database and credentials, so it cannot enable it even by accident. Tests start a production-mode server with the flag set and assert every test route is 404.
+
+The sections below that mention the test wallet describe the isolated local mode only.
 
 ## Routes
 
@@ -8,10 +18,11 @@ Home of the Squigs Online Games. Draft work on `agent/ui-overhaul`. Nothing here
 | --- | --- |
 | `/` | Arcade lobby (two game cards, shared header, account context) |
 | `/games/insquigniation/` | The existing Gauntlet game, unchanged behaviour. `/games/insquigniation` redirects (301) to the slash form |
-| `/games/enter-the-maw/` | Enter The Maw, **test preview** on a fake ledger |
-| `/wallet/` | Test-only wallet and mock exchange |
+| `/games/enter-the-maw/` | Enter The Maw: free practice in production; test wallet mode only when the isolated test ledger is on |
+| `/wallet/` | Wallet status (production: unavailable, exchange disabled); test wallet UI only in isolated test mode |
 | `/?discord=...` | 302 to `/games/insquigniation/?discord=...` so existing Discord OAuth callbacks keep working. The OAuth redirect URI and `/api/*` contracts are untouched |
-| `/api/test-arcade/*` | Test ledger API (404 unless enabled) |
+| `/api/arcade/status`, `/api/arcade/maw/practice/spin` | Public status and practice-only spin |
+| `/api/test-arcade/*` | Test ledger API (404 unless the isolated test mode is on; never in production) |
 
 Unknown `/games/<slug>/` returns 404. Adding a game is one slug in `ARCADE_GAME_SLUGS` in `server.js`, a folder in `public/games/`, and a card in the lobby.
 
@@ -40,9 +51,19 @@ Verified from the public client files only (see `server/arcade/maw/PROVENANCE.md
 
 - `engine.js` is byte-identical to the public client engine (sha256 `8eddb5d5…3d6`), enforced by `npm run arcade`. It defines the 5x3 reels, five paylines, paytable, wild, portal scatter, Maw Overload, cascade ladder and the 4444x round cap.
 - The client look, animation and sound code (`game.js`, `audio.js`, scoped `maw-original.css`) is reused. Edits: art paths, scoped CSS, archive storage key, an info dialog describing the test preview, removal of a contest sentence, and a funds notice.
-- Art is from the public site. Credits there state character art by Vince / Ugly Labs and "No general-use asset licence is granted by this package". Confirm usage with the owner.
+- Art provenance: the owner states the original Enter the Maw project is theirs (Ugly Labs). The public site credits character art to Vince / Ugly Labs and says "No general-use asset licence is granted by this package". No other licence is claimed or invented here: the files in `public/assets/arcade/` and the audio script are committed as recovered from the owner's own site for use in this arcade, and are not offered for reuse by anyone else. Everything is served from this repository; there is no runtime request to the original ChatGPT-hosted site (checked by `npm run arcade`).
 
 Not verified: the original server (`/api/spin`, `/api/session`, `/api/leaderboard`) was not accessible and no export was provided. The settlement wrapper in `server/arcade/test-ledger.js` is new. Bet ladder, Frenzy price (20x), free-spin counts and max bet in `server/arcade/maw/config.js` are the client's defaults, marked provisional; the original info text conflicts with them (max bet 10,000, 40x), so current live values are unknown. The leaderboard, contest rules and Discord login are not included.
+
+## Discovery (read-only)
+
+- Original Maw source or export: not found. Only the public static client files were reachable; the server was not.
+- UglyBot CHARM architecture: the Railway Ugly Bot project (b9823dd4-e398-4aaa-b266-069ca9e604b1) and UglyBot 2.0 (ad106006-77cc-48e2-91a1-dbf51370d5f8) are not accessible from this agent. Its project list contains only The Gauntlet Online, so nothing about the existing CHARM identity or balance service was read, and no secret values were accessed.
+
+## Release and rollback
+
+- Before this release, production ran deployment 58dd6c39 (main, commit be1a9d6, "Protect branded translation terms"). To roll back: roll the TheGauntletOnline service back to that deployment in Railway, or revert the merge commit on main.
+- No service, domain, variable or database setting changes are part of this release.
 
 ## Secure production integration (plan, not built)
 

@@ -18,10 +18,10 @@
     <a class="ua-title" href="/"><span class="ua-eyebrow">Ugly Labs</span><span class="ua-name">UGLY ARCADE</span></a>
   </div>
   <nav class="ua-nav" aria-label="Arcade">
-    <a href="/" aria-current="page">Lobby</a><a href="/games/insquigniation/">InSquigniation</a><a href="/games/enter-the-maw/">Enter The Maw</a><a href="/wallet/">Test wallet</a>
+    <a href="/" aria-current="page">Lobby</a><a href="/games/insquigniation/">InSquigniation</a><a href="/games/enter-the-maw/">Enter The Maw</a><a href="/wallet/">Wallet</a>
   </nav>
   <div class="ua-tools">
-    <a class="ua-balances" id="uaBalances" href="/wallet/" aria-label="Test balances, open the test wallet"><span class="ua-bal ua-bal--off"><small>Test wallet</small><strong>Loading</strong></span></a>
+    <a class="ua-balances" id="uaBalances" href="/wallet/" aria-label="Wallet status"><span class="ua-bal ua-bal--off"><small>Wallet</small><strong>Loading</strong></span></a>
     <a class="ua-dex" href="https://uglydex.com/">Back to UglyDex</a>
   </div>
 </header>
@@ -35,7 +35,7 @@
     <p class="ua-lede">Two games, one arcade. Interview applicants in InSquigniation, or take your chances under Ugly City in Enter The Maw.</p>
     <div class="ua-hero-actions">
       <a class="ua-btn ua-btn--primary" href="/games/insquigniation/">Play InSquigniation</a>
-      <a class="ua-btn" href="/games/enter-the-maw/">Enter The Maw (test preview)</a>
+      <a class="ua-btn" href="/games/enter-the-maw/">Try Enter The Maw (practice)</a>
     </div>
   </div>
   <div class="ua-fan" aria-hidden="true">
@@ -61,24 +61,24 @@
       </div>
     </article>
     <article class="ua-game ua-game--maw">
-      <div class="ua-game-art"><img src="/assets/arcade/city.webp" alt="Ugly City skyline" loading="lazy"><img class="ua-maw-sprite" src="/assets/arcade/maw.webp" alt="The Maw" loading="lazy"><span class="ua-badge">Game 2 · Test preview</span></div>
+      <div class="ua-game-art"><img src="/assets/arcade/city.webp" alt="Ugly City skyline" loading="lazy"><img class="ua-maw-sprite" src="/assets/arcade/maw.webp" alt="The Maw" loading="lazy"><span class="ua-badge">Game 2 · Free practice</span></div>
       <div class="ua-game-body">
-        <span class="ua-status ua-status--test">Test credits only</span>
+        <span class="ua-status ua-status--test">Free practice · no value</span>
         <h3>Enter The Maw</h3>
-        <p>A five by three slot with portals, Mutation Wilds and the Feeding Frenzy. This build runs on a fake test ledger and opens at zero credits.</p>
-        <dl class="ua-facts"><div><dt>Reels</dt><dd>5 × 3</dd></div><div><dt>Paylines</dt><dd>5</dd></div><div><dt>Value</dt><dd>None</dd></div></dl>
-        <div class="ua-game-cta"><a class="ua-btn ua-btn--primary" href="/games/enter-the-maw/">Enter The Maw</a><a class="ua-btn" href="/wallet/">Test wallet</a></div>
+        <p>A five by three slot with portals, Mutation Wilds and the Feeding Frenzy. Play a free practice mode: no wallet, no prizes, nothing to keep.</p>
+        <dl class="ua-facts"><div><dt>Reels</dt><dd>5 × 3</dd></div><div><dt>Paylines</dt><dd>5</dd></div><div><dt>Prizes</dt><dd>None</dd></div></dl>
+        <div class="ua-game-cta"><a class="ua-btn ua-btn--primary" href="/games/enter-the-maw/">Play practice</a><a class="ua-btn" href="/wallet/">Wallet status</a></div>
       </div>
     </article>
   </div>
 </section>
 
 <section class="ua-panels" aria-label="Account and notes">
-  <div class="ua-panel"><span class="ua-label">Arcade account</span><h3>Test balances</h3>
-    <p id="uaAcct">Loading the test wallet</p>
+  <div class="ua-panel"><span class="ua-label">Arcade wallet</span><h3>Wallet</h3>
+    <p id="uaAcct">Checking wallet status</p>
   </div>
   <div class="ua-panel"><span class="ua-label">Two different things</span><h3>Credits are not CHARM</h3>
-    <p>Arcade credits are play money inside a game. CHARM is a separate off-chain balance that can be redeemed for NFTs. In this preview both are fake: TEST-CHARM and test credits.</p>
+    <p>Arcade credits would be play money inside a game. CHARM is a separate off-chain balance that can be redeemed for NFTs. Neither is connected here: practice play has no wallet, and the CHARM exchange is switched off.</p>
   </div>
   <div class="ua-panel"><span class="ua-label">InSquigniation identity</span><h3>Discord</h3>
     <p id="uaDiscord">Sign in inside InSquigniation to link Discord and a wallet. Nothing is shared with Enter The Maw.</p>
@@ -93,12 +93,10 @@
 (function(){
   var f=function(n){return window.UglyArcade?UglyArcade.fmt(n):n};
   document.addEventListener("arcade:account",function(e){
-    var a=e.detail.account;
-    document.getElementById("uaAcct").innerHTML="<span class='ua-big'>"+f(a.balances.credits)+"</span> test credits<br><span class='ua-big' style='color:var(--charm)'>"+f(a.balances.testCharm)+"</span> TEST-CHARM<br>"+a.label+". Opens at zero.";
+    var a=e.detail.account,el=document.getElementById("uaAcct");
+    if(!a){el.textContent="No wallet is connected. Enter The Maw is free practice only, and the CHARM exchange is disabled pending owner approval, legal review and a secure integration.";return}
+    el.innerHTML="<span class='ua-big'>"+f(a.balances.credits)+"</span> test credits<br><span class='ua-big' style='color:var(--charm)'>"+f(a.balances.testCharm)+"</span> TEST-CHARM<br>"+a.label+". Isolated test wallet, opens at zero.";
   });
-  fetch("/api/test-arcade/status",{cache:"no-store"}).then(function(r){return r.json()}).then(function(s){
-    if(!s.enabled)document.getElementById("uaAcct").textContent="The test wallet is switched off on this server. Enter The Maw cannot be played here.";
-  }).catch(function(){document.getElementById("uaAcct").textContent="The test wallet could not be reached."});
   try{
     var id=localStorage.getItem("insquignito-client-id");
     if(id)fetch("/api/profile?clientId="+encodeURIComponent(id),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
