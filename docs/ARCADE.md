@@ -28,7 +28,7 @@ Unknown `/games/<slug>/` returns 404. Adding a game is one slug in `ARCADE_GAME_
 
 ## Demo flow
 
-1. Start with `ARCADE_TEST_EXCHANGE=1 ARCADE_TEST_SEED=1 ARCADE_TEST_RATE_CREDITS_PER_CHARM=10 node server.js`.
+1. Start with `ARCADE_TEST_EXCHANGE=1 ARCADE_TEST_SEED=1 node server.js`.
 2. Open the lobby. The header shows 0 arcade credits and 0 TEST-CHARM.
 3. Open Enter The Maw: Spin is blocked and a notice points to the wallet.
 4. In `/wallet/` choose "Use the seeded test account", exchange TEST-CHARM for credits, return to the Maw and spin.
@@ -40,7 +40,7 @@ Unknown `/games/<slug>/` returns 404. Adding a game is one slug in `ARCADE_GAME_
 - In-memory only. No schema changes, no migration, nothing persisted. Old demo balances are not read or migrated.
 - Every account opens at 0 credits and 0 TEST-CHARM. There is no top-up, grant, daily refill or reset route. "New account" creates another zero account.
 - The seeded account exists only with `ARCADE_TEST_SEED=1` (`ARCADE_TEST_SEED_CHARM`, default 1000 TEST-CHARM, 0 credits). It is labelled and never assigned by default.
-- Conversion uses `ARCADE_TEST_RATE_CREDITS_PER_CHARM`. Unset means conversion is disabled. The value 10 used in the preview is **provisional, test only**. No fee, production rate or production limit is chosen here.
+- Conversion is the owner-specified **1 CHARM = 1 Maw credit, in both directions** (`CREDITS_PER_CHARM = 1` in `server/arcade/maw/config.js`, no env override). The 1:1 rate implies no fee, spread or rounding: every whole amount converts exactly. The earlier provisional 10:1 rate is removed. Fees, if ever wanted, and production limits remain undecided, and the rate applies to real CHARM only after the activation gates below are met.
 - Replay protection: every exchange and spin carries a request id; the same id with the same parameters returns the stored result, with different parameters it is rejected (409). Spins also check a state revision.
 - The user can set their own daily limit; once the exchange is used that day, it cannot be raised until the next Toronto day.
 - Credits and CHARM are presented as different things. CHARM can be redeemed for NFTs and is not assumed exempt from regulation.
@@ -79,7 +79,7 @@ Not verified: the original server (`/api/spin`, `/api/session`, `/api/leaderboar
 
 - Original Enter the Maw server source or export, and its live rules.
 - Art and audio licence confirmation for use outside the original site.
-- Production conversion rate, fees and limits (owner and compliance decision).
+- Production fees and limits (owner and compliance decision). The conversion rate is decided: 1 CHARM = 1 Maw credit both ways, with no fee implied; real exchange stays disabled until the gates in this document are met.
 - UglyBot CHARM service access, API contract and auth.
 - Legal and age review. Maw leaderboard and daily contest design.
 - Real Discord identity sharing between the two games (not done; cross-game SSO was out of scope).

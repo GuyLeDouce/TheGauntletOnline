@@ -10,7 +10,7 @@
 
 const crypto = require("crypto");
 const MawEngine = require("./maw/engine");
-const { getMawRules } = require("./maw/config");
+const { getMawRules, CREDITS_PER_CHARM } = require("./maw/config");
 
 const SEED_ACCOUNT_ID = "seed-test-account";
 const MAX_REPLAY_KEYS = 300;
@@ -42,9 +42,7 @@ function createLedger(env = process.env, { draw } = {}) {
   const accounts = new Map();
   const entries = [];
   const rules = getMawRules(env);
-  const rate = Number.isSafeInteger(Number(env.ARCADE_TEST_RATE_CREDITS_PER_CHARM)) && Number(env.ARCADE_TEST_RATE_CREDITS_PER_CHARM) > 0
-    ? Number(env.ARCADE_TEST_RATE_CREDITS_PER_CHARM)
-    : null;
+  const rate = CREDITS_PER_CHARM; // owner-specified 1:1, fixed; no env override
   const seedEnabled = enabled && env.ARCADE_TEST_SEED === "1";
   const seedCharm = Number.isSafeInteger(Number(env.ARCADE_TEST_SEED_CHARM)) && Number(env.ARCADE_TEST_SEED_CHARM) >= 0
     ? Number(env.ARCADE_TEST_SEED_CHARM)
@@ -115,7 +113,7 @@ function createLedger(env = process.env, { draw } = {}) {
       mode: "TEST ONLY",
       realValue: false,
       assets: { credits: "ARCADE-CREDITS", charm: "TEST-CHARM" },
-      conversion: { enabled: enabled && rate !== null, creditsPerCharm: rate, provisional: true, feePercent: 0, feeConfigured: false },
+      conversion: { enabled, creditsPerCharm: rate, ownerSpecified: true, feeConfigured: false },
       seedAvailable: seedEnabled,
       mawRules: rules
     };
@@ -151,10 +149,9 @@ function createLedger(env = process.env, { draw } = {}) {
     const fingerprint = `${direction}:${amount}`;
     const prior = replayed(account, requestId, fingerprint);
     if (prior) return { ...prior, replayed: true };
-    if (rate === null) throw new ArcadeError(409, "conversion_disabled", "Conversion is disabled until a rate is configured.");
     if (!Number.isSafeInteger(amount) || amount <= 0) throw new ArcadeError(400, "bad_amount", "Enter a whole number above zero.");
     if (!["buy-credits", "sell-credits"].includes(direction)) throw new ArcadeError(400, "bad_direction", "Unknown direction.");
-    const ref = { requestId, rate, provisional: true };
+    const ref = { requestId, rate };
     if (direction === "buy-credits") {
       const today = torontoDay();
       if (account.converted.day !== today) account.converted = { day: today, amount: 0 };
