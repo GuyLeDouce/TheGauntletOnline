@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet · UGLY ARCADE</title>
+<link rel="icon" href="/assets/uglydex/logo.png">
+<link rel="stylesheet" href="/arcade/arcade.css">
+</head>
+<body>
+<a class="ua-skip" href="#main">Skip to content</a>
+<div class="ua-shell">
+<header class="ua-header">
+  <div class="ua-brand">
+    <a class="ua-logo" href="https://uglydex.com/" aria-label="UglyDex"><img src="/assets/uglydex/logo.png" alt="UglyDex" width="64" height="64"></a>
+    <span class="ua-divider" aria-hidden="true"></span>
+    <a class="ua-title" href="/"><span class="ua-eyebrow">Ugly Labs</span><span class="ua-name">UGLY ARCADE</span></a>
+  </div>
+  <nav class="ua-nav" aria-label="Arcade">
+    <a href="/">Lobby</a><a href="/games/insquigniation/">InSquigniation</a><a href="/games/enter-the-maw/">Enter The Maw</a><a href="/wallet/" aria-current="page">Wallet</a>
+  </nav>
+  <div class="ua-tools">
+    <a class="ua-balances" id="uaBalances" href="/wallet/" aria-label="Wallet status"><span class="ua-bal ua-bal--off"><small>Wallet</small><strong>Loading</strong></span></a>
+    <a class="ua-dex" href="https://uglydex.com/">Back to UglyDex</a>
+  </div>
+</header>
+<p class="ua-testbar" id="uaTestbar" hidden><b>TEST ONLY</b><span>Fake test ledger. Test credits and TEST-CHARM have no value and cannot be redeemed.</span></p>
+<main id="main">
+<section id="prodMode">
+<div class="ua-hero" style="grid-template-columns:1fr;padding-bottom:0"><div>
+<span class="ua-eyebrow">Wallet status</span><h1 style="font-size:clamp(2.4rem,6vw,4.2rem)">Wallet unavailable</h1>
+<p class="ua-lede">There is no arcade wallet yet. Enter The Maw is free practice with no balance and no prizes, and InSquigniation keeps its own rewards flow.</p></div></div>
+<div class="ua-wallet">
+<section class="ua-card" aria-labelledby="pw-h">
+  <span class="ua-label">Balances</span><h2 id="pw-h">Arcade credits and CHARM</h2>
+  <div class="ua-balance-pair">
+    <div><small>Arcade credits</small><strong>Unavailable</strong><em>No wallet is connected</em></div>
+    <div class="charm"><small>CHARM</small><strong>Unavailable</strong><em>Not connected to this arcade</em></div>
+  </div>
+  <div class="ua-form" aria-describedby="pw-reason">
+    <label>Exchange direction</label>
+    <div class="ua-seg"><button type="button" disabled aria-pressed="true">CHARM to credits</button><button type="button" disabled aria-pressed="false">Credits to CHARM</button></div>
+    <label for="pw-amount">Amount</label>
+    <input id="pw-amount" disabled placeholder="Unavailable">
+    <button class="ua-btn ua-btn--primary" type="button" disabled>Exchange disabled</button>
+    <p class="ua-msg" id="pw-reason">The exchange is switched off pending owner approval, legal and age review, and a secure CHARM integration. No rate, fee or limit has been set.</p>
+  </div>
+</section>
+<section class="ua-card" style="border-top-color:var(--yellow)" aria-labelledby="pw2-h">
+  <span class="ua-label">What this means</span><h2 id="pw2-h">Practice only</h2>
+  <p>CHARM can be redeemed for NFTs, so it is not treated as play money. Until a secure, reviewed integration exists, nothing here touches real CHARM.</p>
+  <p>Practice outcomes are shown in practice points. They are not saved, cannot be converted and are not prizes.</p>
+  <div class="ua-game-cta"><a class="ua-btn ua-btn--primary" href="/games/enter-the-maw/">Play practice</a><a class="ua-btn" href="/">Back to the lobby</a></div>
+</section>
+</div>
+</section>
+<div id="testMode" hidden>
+<div class="ua-hero" style="grid-template-columns:1fr;padding-bottom:0"><div>
+<span class="ua-eyebrow">Test only</span><h1 style="font-size:clamp(2.4rem,6vw,4.2rem)">Test wallet</h1>
+<p class="ua-lede">A fake exchange between TEST-CHARM and arcade credits. Nothing here is real CHARM, nothing can be redeemed, and every account opens at zero.</p></div></div>
+<div class="ua-wallet">
+<section class="ua-card" aria-labelledby="bal-h">
+  <span class="ua-label">Balances</span><h2 id="bal-h">Your test account</h2>
+  <p id="who"><span class="ua-skeleton" style="display:block;width:50%"></span></p>
+  <div class="ua-balance-pair">
+    <div><small>Arcade credits · test</small><strong id="vCredits">0</strong><em>Play money for the games</em></div>
+    <div class="charm"><small>TEST-CHARM</small><strong id="vCharm">0</strong><em>Fake stand-in for CHARM</em></div>
+  </div>
+  <p id="off" class="ua-empty" hidden></p>
+  <form class="ua-form" id="xform" novalidate>
+    <label id="dirLabel">Direction</label>
+    <div class="ua-seg" role="group" aria-labelledby="dirLabel">
+      <button type="button" id="buy" aria-pressed="true">TEST-CHARM to credits</button>
+      <button type="button" id="sell" aria-pressed="false">Credits to TEST-CHARM</button>
+    </div>
+    <label for="amount" id="amountLabel">Amount of TEST-CHARM</label>
+    <input id="amount" inputmode="numeric" autocomplete="off" placeholder="0">
+    <div class="ua-quote" id="quote" aria-live="polite">Enter an amount.</div>
+    <button class="ua-btn ua-btn--primary" id="go" type="submit" disabled>Exchange</button>
+    <p class="ua-msg" id="msg" role="status" aria-live="polite"></p>
+  </form>
+  <div class="ua-note" id="rateNote">Loading rate.</div>
+</section>
+<div style="display:grid;gap:24px">
+<section class="ua-card" style="border-top-color:var(--yellow)" aria-labelledby="acct-h">
+  <span class="ua-label">Test accounts</span><h2 id="acct-h">Start fresh or use the seed</h2>
+  <p>New accounts always start at 0 credits and 0 TEST-CHARM. There are no top-ups and no daily refills.</p>
+  <div class="ua-game-cta" style="flex-direction:column">
+    <button class="ua-btn" id="fresh" type="button">New zero-balance account</button>
+    <button class="ua-btn" id="seed" type="button" hidden>Use the seeded test account</button>
+  </div>
+  <form class="ua-form" id="lform" novalidate>
+    <label for="limit">Your own daily limit (TEST-CHARM to credits)</label>
+    <input id="limit" inputmode="numeric" placeholder="No limit">
+    <button class="ua-btn" type="submit">Save my limit</button>
+    <p class="ua-msg" id="lmsg" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<section class="ua-card" style="border-top-color:var(--cyan)" aria-labelledby="led-h">
+  <span class="ua-label">Fake ledger</span><h2 id="led-h">Entries</h2>
+  <ul class="ua-ledger" id="ledger"><li><span class="ua-skeleton" style="width:60%"></span></li></ul>
+</section>
+</div>
+</div>
+</div>
+</main>
+<footer class="ua-footer"><img src="/squigs-reloaded-logo.png" alt="Squigs Reloaded" height="36"><span>UGLY ARCADE · Home of the Squigs Online Games</span><a class="ua-footer-dex" href="https://uglydex.com/">Back to UglyDex</a></footer>
+</div>
+<script src="/arcade/shell.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var fmt=function(n){return UglyArcade.fmt(n)};
+  var dir="buy-credits",status=null,acct=null;
+  function api(path,body){
+    var o={cache:"no-store"};
+    if(body!==undefined){o.method="POST";o.headers={"Content-Type":"application/json"};o.body=JSON.stringify(body)}
+    return fetch("/api/test-arcade"+path,o).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||"Request failed");e.code=j.code;throw e}return j})});
+  }
+  function msg(el,t,cls){el.textContent=t;el.className="ua-msg"+(cls?" "+cls:"")}
+  function quote(){
+    var n=Number($("amount").value),c=status&&status.conversion;
+    var go=$("go");
+    if(!c||!c.enabled){$("quote").textContent="Conversion is disabled until a rate is configured.";go.disabled=true;return}
+    if(!Number.isSafeInteger(n)||n<=0){$("quote").textContent="Enter a whole number.";go.disabled=true;return}
+    var r=c.creditsPerCharm;
+    if(dir==="buy-credits")$("quote").textContent=fmt(n)+" TEST-CHARM becomes "+fmt(n*r)+" credits at "+r+" credits per TEST-CHARM (provisional, no fee configured).";
+    else if(n%r)$("quote").textContent="Sell in multiples of "+r+" credits.";
+    else $("quote").textContent=fmt(n)+" credits becomes "+fmt(n/r)+" TEST-CHARM at "+r+" credits per TEST-CHARM (provisional).";
+    go.disabled=(dir==="sell-credits"&&n%r!==0);
+  }
+  function setDir(d){
+    dir=d;$("buy").setAttribute("aria-pressed",d==="buy-credits");$("sell").setAttribute("aria-pressed",d==="sell-credits");
+    $("amountLabel").textContent=d==="buy-credits"?"Amount of TEST-CHARM":"Amount of credits";quote();
+  }
+  function paint(a){
+    acct=a;$("who").textContent=a.label+(a.kind==="seeded-test"?" · seeded test account, separate from normal accounts":" · opened at zero");
+    $("vCredits").textContent=fmt(a.balances.credits);$("vCharm").textContent=fmt(a.balances.testCharm);
+    $("limit").value=a.limit===null?"":a.limit;
+    window.dispatchEvent(new CustomEvent("arcade:balance"));
+  }
+  function loadLedger(){
+    api("/ledger?limit=30").then(function(j){
+      var ul=$("ledger");
+      if(!j.entries.length){ul.innerHTML='<li class="ua-empty" style="display:block">No entries yet. A new account has an empty ledger.</li>';return}
+      ul.innerHTML=j.entries.map(function(e){
+        var d=Number(e.delta);
+        return '<li><span>'+String(e.type).replace(/_/g," ")+' · '+(e.asset==="ARCADE-CREDITS"?"credits":"TEST-CHARM")+'</span><b class="'+(d>=0?"pos":"neg")+'">'+(d>=0?"+":"")+fmt(d)+'</b><small>balance after '+fmt(e.balanceAfter)+'</small></li>';
+      }).join("");
+    }).catch(function(){$("ledger").innerHTML='<li class="ua-empty" style="display:block">Ledger unavailable.</li>'});
+  }
+  function load(){
+    Promise.all([api("/status"),api("/session")]).then(function(r){
+      status=r[0];paint(r[1].account);
+      var c=status.conversion;
+      $("rateNote").textContent=c.enabled?"Provisional test rate: "+c.creditsPerCharm+" credits per TEST-CHARM. Not a production rate. No fee is configured. Real limits are not chosen.":"Conversion is disabled: no rate is configured on this server.";
+      $("seed").hidden=!status.seedAvailable;quote();loadLedger();
+    }).catch(function(e){
+      $("who").textContent="";
+      var o=$("off");o.hidden=false;o.textContent="The test wallet is switched off on this server, so there is nothing to show.";
+      $("go").disabled=true;$("rateNote").textContent="Test exchange disabled.";
+      $("ledger").innerHTML='<li class="ua-empty" style="display:block">No ledger.</li>';
+    });
+  }
+  $("buy").onclick=function(){setDir("buy-credits")};
+  $("sell").onclick=function(){setDir("sell-credits")};
+  $("amount").addEventListener("input",quote);
+  $("xform").addEventListener("submit",function(e){
+    e.preventDefault();var n=Number($("amount").value);if($("go").disabled)return;
+    $("go").disabled=true;msg($("msg"),"Working");
+    api("/exchange",{requestId:crypto.randomUUID(),direction:dir,amount:n}).then(function(j){
+      paint(j.account);msg($("msg"),"Done. Test balances updated.","ok");$("amount").value="";quote();loadLedger();
+    }).catch(function(err){msg($("msg"),err.message,"err");quote()});
+  });
+  $("lform").addEventListener("submit",function(e){
+    e.preventDefault();
+    api("/limits",{dailyBuyLimitCharm:$("limit").value.trim()}).then(function(j){paint(j.account);msg($("lmsg"),"Limit saved.","ok")}).catch(function(err){msg($("lmsg"),err.message,"err")});
+  });
+  $("fresh").onclick=function(){api("/session/reset",{}).then(function(){msg($("msg"),"");load()}).catch(function(err){msg($("msg"),err.message,"err")})};
+  $("seed").onclick=function(){api("/seed-account",{}).then(function(){load()}).catch(function(err){msg($("msg"),err.message,"err")})};
+  fetch("/api/arcade/status",{cache:"no-store"}).then(function(r){return r.json()}).then(function(st){
+    if(!st.testWallet)return;
+    $("prodMode").hidden=true;$("testMode").hidden=false;load();
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

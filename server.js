@@ -4,6 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const db = require("./server/db");
+const { handleTestArcade, handleArcadePublic } = require("./server/arcade/routes");
 const { handleDiscordCallback, isDiscordConfigured, startDiscordAuth } = require("./server/discord-auth");
 const {
   CASHOUT_CHECKPOINTS,
@@ -34,6 +35,8 @@ const PUBLIC_DIR = path.join(__dirname, "public");
 const QUESTIONS_BY_ID = questionMap(QUESTIONS);
 const APP_VERSION = "2026-07-02-language-select";
 const BUILD_ID = process.env.RAILWAY_GIT_COMMIT_SHA || process.env.SOURCE_VERSION || process.env.GIT_COMMIT || APP_VERSION;
+const ARCADE_GAME_SLUGS = new Set(["insquigniation", "enter-the-maw"]);
+const ARCADE_PAGES = new Set(["wallet"]);
 const SUPPORTED_TRANSLATION_LANGUAGES = new Set(["en", "fr", "es"]);
 const translationCache = new Map();
 
@@ -43,6 +46,7 @@ const MIME_TYPES = {
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
+  ".woff2": "font/woff2",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".gif": "image/gif",
@@ -735,6 +739,14 @@ const server = http.createServer(async (req, res) => {
     }
 
     const requestUrl = new URL(req.url, "http://localhost");
+    if (requestUrl.pathname.startsWith("/api/arcade/")) {
+      await handleArcadePublic(req, res, requestUrl, parseRequestBody);
+      return;
+    }
+    if (requestUrl.pathname.startsWith("/api/test-arcade/")) {
+      await handleTestArcade(req, res, requestUrl, parseRequestBody);
+      return;
+    }
     if (requestUrl.pathname.startsWith("/api/") || requestUrl.pathname === "/health") {
       const handled = await handleApi(req, res, requestUrl);
       if (handled) return;
@@ -745,8 +757,40 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Compatibility: Discord OAuth used to return to "/?discord=..." (the game's old home).
+    // The game now lives at /games/insquigniation/, so forward those returns with the query intact.
+    if (requestUrl.pathname === "/" && requestUrl.searchParams.has("discord")) {
+      res.writeHead(302, { Location: `/games/insquigniation/${requestUrl.search}`, "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
+
+    const gameRoute = requestUrl.pathname.match(/^\/games\/([a-z0-9-]+)\/?$/);
+    if (gameRoute) {
+      if (!ARCADE_GAME_SLUGS.has(gameRoute[1])) {
+        send(res, 404, "Game not found");
+        return;
+      }
+      if (!requestUrl.pathname.endsWith("/")) {
+        res.writeHead(301, { Location: `${requestUrl.pathname}/${requestUrl.search}` });
+        res.end();
+        return;
+      }
+    }
+
+    const pageRoute = requestUrl.pathname.match(/^\/([a-z0-9-]+)\/?$/);
+    if (pageRoute && ARCADE_PAGES.has(pageRoute[1])) {
+      if (!requestUrl.pathname.endsWith("/")) {
+        res.writeHead(301, { Location: `${requestUrl.pathname}/${requestUrl.search}` });
+        res.end();
+        return;
+      }
+    }
+
     const relativePath = safePathname(requestUrl.toString());
     let filePath = path.join(PUBLIC_DIR, relativePath);
+    if (gameRoute) filePath = path.join(PUBLIC_DIR, "games", gameRoute[1], "index.html");
+    if (pageRoute && ARCADE_PAGES.has(pageRoute[1])) filePath = path.join(PUBLIC_DIR, pageRoute[1], "index.html");
     if (!filePath.startsWith(PUBLIC_DIR)) {
       send(res, 403, "Forbidden");
       return;

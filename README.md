@@ -241,3 +241,7 @@ Do not insult protected traits, race, gender, religion, sexuality, disability, h
 - Weekly, monthly, and all-time leaderboard views load
 - My `$CHARM` Claims view lists pending claims
 - Missing images still show usable placeholder cards
+
+## UGLY ARCADE preview
+
+The lobby at `/` links to InSquigniation (`/games/insquigniation/`) and a test-only Enter The Maw (`/games/enter-the-maw/`). See `docs/ARCADE.md` for routes, the test exchange flags and open dependencies. Run `npm run arcade` for its tests.

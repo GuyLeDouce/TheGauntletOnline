@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enter The Maw · UGLY ARCADE (free practice)</title>
+<link rel="icon" href="/assets/uglydex/logo.png">
+<link rel="stylesheet" href="/arcade/arcade.css">
+<link rel="stylesheet" href="/games/enter-the-maw/maw-original.css">
+<style>
+.maw-root{background:transparent;margin-top:18px}
+.maw-root main{padding:0}
+.mawtools{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.maw-root .ua-funds{padding:10px 14px;background:#3a2a1c;border-bottom:1px solid #65766a;color:#ffe6c7;font-size:14px}
+.maw-root .ua-funds a{color:#ffd7ad}
+.maw-root .dialogbtn{font:inherit}
+</style>
+</head>
+<body>
+<a class="ua-skip" href="#main">Skip to content</a>
+<div class="ua-shell">
+<header class="ua-header">
+  <div class="ua-brand">
+    <a class="ua-logo" href="https://uglydex.com/" aria-label="UglyDex"><img src="/assets/uglydex/logo.png" alt="UglyDex" width="64" height="64"></a>
+    <span class="ua-divider" aria-hidden="true"></span>
+    <a class="ua-title" href="/"><span class="ua-eyebrow">Ugly Labs</span><span class="ua-name">UGLY ARCADE</span></a>
+  </div>
+  <nav class="ua-nav" aria-label="Arcade">
+    <a href="/">Lobby</a><a href="/games/insquigniation/">InSquigniation</a><a href="/games/enter-the-maw/" aria-current="page">Enter The Maw</a><a href="/wallet/">Wallet</a>
+  </nav>
+  <div class="ua-tools">
+    <a class="ua-balances" id="uaBalances" href="/wallet/" aria-label="Wallet status"><span class="ua-bal ua-bal--off"><small>Wallet</small><strong>Loading</strong></span></a>
+    <a class="ua-dex" href="https://uglydex.com/">Back to UglyDex</a>
+  </div>
+</header>
+<p class="ua-testbar" id="uaTestbar" hidden><b>TEST ONLY</b><span>Fake test ledger. Test credits and TEST-CHARM have no value and cannot be redeemed.</span></p>
+<div class="maw-root" id="main">
+<div class="mawtools"><span class="freebadge"><b></b> <span id="modeBadge">PRACTICE · NO VALUE</span></span><span style="flex:1"></span><button id="sound" aria-label="Turn sound on" title="Sound">♫</button><button id="info" aria-label="Game information" title="Game information">ⓘ</button></div><main><section class="scene" aria-label="Ugly City skyline"><div class="sceneart"></div><div class="scenecontent"><div class="eyebrow peach">UGLY ARCADE</div><h1>ENTER THE <em>MAW</em></h1><p>A Squigs Reloaded slot game</p></div><button id="city" title="Switch Ugly City lighting" aria-label="Switch Ugly City lighting"><span>✧</span> UGLY CITY</button></section>
+<div class="layout"><section class="cabinet" aria-label="Slot machine"><div class="marquee"><span class="lamps"><i></i><i></i><i></i></span><strong>THE MAW MACHINE</strong><span class="lamps"><i></i><i></i><i></i></span></div><section class="reactor" aria-label="Maw Overload multiplier"><div class="reactor-icon" aria-hidden="true"><img src="/assets/arcade/wild.webp" alt=""></div><div class="reactor-copy"><strong>MAW OVERLOAD</strong><small>Wild + Portal charges the core</small></div><div class="capacitor" id="capacitor" aria-label="0 of 3 charges"><i></i><i></i><i></i></div><button id="frenzyEntry" class="frenzy-entry" disabled><img src="/assets/arcade/maw.webp" alt=""><span>Feeding Frenzy<small id="frenzyPrice">Buy · 500 credits</small></span></button></section><div class="playfield"><div class="rupture" id="rupture" hidden><div class="rupture-inner"><img src="/assets/arcade/maw.webp" alt=""><small id="ruptureMode"></small><strong id="ruptureFactor"></strong><span id="ruptureAward"></span></div></div><div id="payoutReveal" class="payout-reveal" role="status" aria-live="polite" aria-atomic="true" hidden><div class="payout-card"><img src="/assets/arcade/maw.webp" alt=""><span id="payoutTitle"></span><strong id="payoutMultiple"></strong><b id="payoutCredits"></b><small id="payoutDetail"></small></div></div><div id="winflash" aria-hidden="true"></div><div class="reelbox" id="reels" role="img" aria-label="Five reels"></div></div>
+<section class="chain" aria-label="Cascade multiplier ladder"><div class="chainhead"><strong>CASCADE LADDER</strong><span id="chainCount">First win pays 1×</span></div><div id="rungs"></div></section>
+<div id="fundsNotice" class="ua-funds" hidden><b>No test credits.</b> Get test credits in the <a href="/wallet/">test wallet</a> to spin.</div><div class="ticker" aria-live="polite"><span id="statusLight"></span><span id="status">Ready to spin</span><small>5 PAYLINES</small></div>
+<div class="console"><div class="stats"><div><label>Balance</label><strong id="balance"></strong></div><div><label>Last win</label><strong id="lastWin"></strong></div><div><label>Total bet</label><strong id="bet"></strong></div></div>
+<div class="controlrow"><div class="betcontrols"><div class="steps"><button id="minus" aria-label="Decrease bet">−</button><button id="plus" aria-label="Increase bet">+</button></div><button id="max">Max bet</button></div><button id="spin"><span class="spinicon">⟳</span> <span id="spintext">SPIN</span></button><button id="auto"><span>⟳</span> Auto spin</button></div></div>
+</section>
+<aside><section class="guide daily"><div class="sectiontop"><div class="eyebrow">MODE</div></div><h2 id="acctTitle">Practice</h2><p id="rankDate">No leaderboard</p><div id="who"></div><p style="font-size:13px;color:#d4c1d0" id="acctNote">Free practice. No wallet, no balance, nothing to win or keep.</p><a class="dialogbtn" href="/wallet/" style="display:block;text-align:center;text-decoration:none;padding:10px;border:1px solid #f5b397;border-radius:8px">Wallet status</a><button id="identity" style="margin-top:8px">New test account</button></section><section class="guide"><div class="sectiontop"><div class="eyebrow">UGLYDEX</div><span class="indexmark">✳</span></div><h2>Symbol guide</h2><div id="guidelist"></div><button id="archive">Maw archive <span id="found">0 / 5</span></button><button id="paytable">View full paytable <span>＋</span></button></section></aside></div>
+</main>
+<dialog id="modal"><button id="close" aria-label="Close dialog">×</button><div id="contents"></div></dialog>
+</div>
+<footer class="ua-footer"><img src="/squigs-reloaded-logo.png" alt="Squigs Reloaded" height="36"><span>UGLY ARCADE · Home of the Squigs Online Games</span><a class="ua-footer-dex" href="https://uglydex.com/">Back to UglyDex</a></footer>
+</div>
+<script src="/arcade/shell.js"></script>
+<script src="engine.js"></script><script src="audio.js"></script><script src="game.js"></script>
+<script>
+/* Test wallet adapter only when the server reports the isolated test ledger; otherwise free practice mode. */
+(async function(){
+  var adapter="practice.js";
+  try{var r=await fetch("/api/arcade/status",{cache:"no-store"});var j=await r.json();if(j&&j.testWallet===true)adapter="players.js";}catch(e){}
+  var tag=document.createElement("script");tag.src=adapter;document.body.appendChild(tag);
+})();
+</script>
+</body>
+</html>
