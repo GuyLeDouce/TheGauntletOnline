@@ -20,4 +20,8 @@ function getMawRules(env = process.env) {
   };
 }
 
-module.exports = { getMawRules };
+// Owner-specified conversion: 1 CHARM = 1 Maw credit, both directions. Used by the
+// isolated test ledger only; real exchange stays disabled in production.
+const CREDITS_PER_CHARM = 1;
+
+module.exports = { getMawRules, CREDITS_PER_CHARM };

@@ -7,7 +7,7 @@ const path = require("path");
 const { spawn } = require("child_process");
 const { createLedger, ArcadeError } = require("../server/arcade/test-ledger");
 
-const ON = { ARCADE_TEST_EXCHANGE: "1", ARCADE_TEST_RATE_CREDITS_PER_CHARM: "10" };
+const ON = { ARCADE_TEST_EXCHANGE: "1" };
 const rid = () => crypto.randomUUID();
 const throwsCode = (fn, code) => { try { fn(); } catch (e) { assert(e instanceof ArcadeError, String(e)); assert.strictEqual(e.code, code); return; } assert.fail(`expected ${code}`); };
 
@@ -36,7 +36,7 @@ function unit() {
     practiceSpin({ bet: 25, state: {} });
     const NL = createLedger({ ...ON, ARCADE_TEST_SEED: "1" });
     const na = NL.seedAccount();
-    NL.exchange(na, { requestId: rid(), direction: "buy-credits", amount: 10 });
+    NL.exchange(na, { requestId: rid(), direction: "buy-credits", amount: 100 });
     NL.mawSpin(na, { bet: 25, revision: 0, request: rid() });
   } finally { if (savedCrypto) Object.defineProperty(globalThis, "crypto", savedCrypto); }
   const pr = practiceSpin({ bet: 25, state: {} });
@@ -60,10 +60,15 @@ function unit() {
   // every new session starts at zero again, no carry over
   assert.deepStrictEqual(L.view(L.sessionAccount("")).balances, { credits: 0, testCharm: 0 });
 
-  // conversion disabled without a rate
-  const N = createLedger({ ARCADE_TEST_EXCHANGE: "1", ARCADE_TEST_SEED: "1" });
-  assert.strictEqual(N.status().conversion.enabled, false);
-  throwsCode(() => N.exchange(N.seedAccount(), { requestId: rid(), direction: "buy-credits", amount: 5 }), "conversion_disabled");
+  // owner-specified 1:1 rate, no env override, no fee
+  const N = createLedger({ ARCADE_TEST_EXCHANGE: "1", ARCADE_TEST_SEED: "1", ARCADE_TEST_RATE_CREDITS_PER_CHARM: "10" });
+  assert.strictEqual(N.status().conversion.creditsPerCharm, 1);
+  assert.strictEqual(N.status().conversion.ownerSpecified, true);
+  assert.strictEqual("provisional" in N.status().conversion, false);
+  { const na = N.seedAccount(); const r = N.exchange(na, { requestId: rid(), direction: "buy-credits", amount: 7 });
+    assert.strictEqual(r.account.balances.credits, 7); assert.strictEqual(r.account.balances.testCharm, N.view(na).balances.testCharm);
+    const back = N.exchange(na, { requestId: rid(), direction: "sell-credits", amount: 7 });
+    assert.strictEqual(back.account.balances.credits, 0); }
 
   // seeded account only with the flag; separate from normal accounts
   const S = createLedger({ ...ON, ARCADE_TEST_SEED: "1" });
@@ -76,12 +81,12 @@ function unit() {
   // exchange, replay, reuse conflict
   const id = rid();
   const first = S.exchange(seed, { requestId: id, direction: "buy-credits", amount: 100 });
-  assert.strictEqual(first.account.balances.credits, 1000);
+  assert.strictEqual(first.account.balances.credits, 100);
   const again = S.exchange(seed, { requestId: id, direction: "buy-credits", amount: 100 });
   assert.strictEqual(again.replayed, true);
-  assert.strictEqual(S.view(seed).balances.credits, 1000, "replay must not double apply");
+  assert.strictEqual(S.view(seed).balances.credits, 100, "replay must not double apply");
   throwsCode(() => S.exchange(seed, { requestId: id, direction: "buy-credits", amount: 7 }), "request_reuse");
-  throwsCode(() => S.exchange(seed, { requestId: rid(), direction: "sell-credits", amount: 15 }), "not_whole_unit");
+  throwsCode(() => S.exchange(seed, { requestId: rid(), direction: "sell-credits", amount: 1.5 }), "bad_amount");
   throwsCode(() => S.exchange(seed, { requestId: rid(), direction: "buy-credits", amount: -1 }), "bad_amount");
   throwsCode(() => S.exchange(seed, { requestId: rid(), direction: "buy-credits", amount: 1e9 }), "insufficient_balance");
   S.exchange(seed, { requestId: rid(), direction: "sell-credits", amount: 100 });

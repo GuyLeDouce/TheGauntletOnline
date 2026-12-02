@@ -43,7 +43,7 @@
     <label for="pw-amount">Amount</label>
     <input id="pw-amount" disabled placeholder="Unavailable">
     <button class="ua-btn ua-btn--primary" type="button" disabled>Exchange disabled</button>
-    <p class="ua-msg" id="pw-reason">The exchange is switched off pending owner approval, legal and age review, and a secure CHARM integration. No rate, fee or limit has been set.</p>
+    <p class="ua-msg" id="pw-reason">The exchange is switched off pending owner approval, legal and age review, and a secure CHARM integration. The intended rate is 1 CHARM = 1 Maw credit in both directions, with no fee in the rate; limits are not set. Nothing converts today.</p>
   </div>
 </section>
 <section class="ua-card" style="border-top-color:var(--yellow)" aria-labelledby="pw2-h">
@@ -121,12 +121,12 @@
   function quote(){
     var n=Number($("amount").value),c=status&&status.conversion;
     var go=$("go");
-    if(!c||!c.enabled){$("quote").textContent="Conversion is disabled until a rate is configured.";go.disabled=true;return}
+    if(!c||!c.enabled){$("quote").textContent="Test exchange is disabled on this server.";go.disabled=true;return}
     if(!Number.isSafeInteger(n)||n<=0){$("quote").textContent="Enter a whole number.";go.disabled=true;return}
     var r=c.creditsPerCharm;
-    if(dir==="buy-credits")$("quote").textContent=fmt(n)+" TEST-CHARM becomes "+fmt(n*r)+" credits at "+r+" credits per TEST-CHARM (provisional, no fee configured).";
+    if(dir==="buy-credits")$("quote").textContent=fmt(n)+" TEST-CHARM becomes "+fmt(n*r)+" credits at "+r+" credit per TEST-CHARM (1:1).";
     else if(n%r)$("quote").textContent="Sell in multiples of "+r+" credits.";
-    else $("quote").textContent=fmt(n)+" credits becomes "+fmt(n/r)+" TEST-CHARM at "+r+" credits per TEST-CHARM (provisional).";
+    else $("quote").textContent=fmt(n)+" credits becomes "+fmt(n/r)+" TEST-CHARM at "+r+" credit per TEST-CHARM (1:1).";
     go.disabled=(dir==="sell-credits"&&n%r!==0);
   }
   function setDir(d){
@@ -153,7 +153,7 @@
     Promise.all([api("/status"),api("/session")]).then(function(r){
       status=r[0];paint(r[1].account);
       var c=status.conversion;
-      $("rateNote").textContent=c.enabled?"Provisional test rate: "+c.creditsPerCharm+" credits per TEST-CHARM. Not a production rate. No fee is configured. Real limits are not chosen.":"Conversion is disabled: no rate is configured on this server.";
+      $("rateNote").textContent=c.enabled?"Exchange rate: 1 TEST-CHARM = "+c.creditsPerCharm+" arcade credit, both directions, no fee in the rate. Test ledger only: no real CHARM moves, and real exchange stays disabled.":"Test exchange is disabled on this server.";
       $("seed").hidden=!status.seedAvailable;quote();loadLedger();
     }).catch(function(e){
       $("who").textContent="";
