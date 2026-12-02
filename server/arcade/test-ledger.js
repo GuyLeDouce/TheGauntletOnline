@@ -224,7 +224,7 @@ function createLedger(env = process.env, { draw } = {}) {
     if (prior) return prior;
     const s = account.maw;
     if (body.revision !== s.revision) throw mawError(account, 409, "stale", "Your game state changed. It has been refreshed.");
-    const rng = draw || undefined;
+    const rng = draw || ((n) => crypto.randomInt(n));
     const ext = rules.extendedLadder;
     let packet;
     if (s.free > 0) {
