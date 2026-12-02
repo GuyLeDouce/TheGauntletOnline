@@ -118,7 +118,9 @@ async function main() {
     assert.strictEqual(r.json.state.revision, 3);
   });
   await check("bridge signer output verifies with the reference verifier", async () => {
-    for (const op of Object.keys(OPERATIONS)) {
+    // The reference verifier's own allowlist only knows the original four ops; the
+    // practice ops are an extension UglyDex must add to arcadeOperations on its side.
+    for (const op of Object.keys(ref.arcadeOperations)) {
       const body = op === "mawPracticeSpin" ? SPIN_BODY : "";
       const token = signToken(claimsFor(op, body), SECRET);
       const def = OPERATIONS[op];
@@ -328,7 +330,7 @@ async function main() {
     assert(!r.headers["set-cookie"]);
   });
   await check("the bridge exposes no write, exchange, grant or balance operation", async () => {
-    assert.deepStrictEqual(Object.keys(OPERATIONS).sort(), ["insquigniationSummary", "mawPracticeSpin", "status", "walletStatus"]);
+    assert.deepStrictEqual(Object.keys(OPERATIONS).sort(), ["insquigniationPracticeActive", "insquigniationPracticeAdvance", "insquigniationPracticeChoice", "insquigniationPracticeStart", "insquigniationSummary", "mawPracticeSpin", "status", "walletStatus"]);
   });
 
   // ---- configuration fails closed (404 on every internal path)

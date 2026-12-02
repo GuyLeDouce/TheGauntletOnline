@@ -9,7 +9,7 @@
     "check": "node scripts/check.js",
     "smoke": "node scripts/smoke-test.js",
     "arcade": "node scripts/arcade-test.js",
-    "bridge": "node scripts/uglydex-bridge-test.js"
+    "bridge": "node scripts/uglydex-bridge-test.js && node scripts/uglydex-practice-test.js"
   },
   "engines": {
     "node": ">=18.0.0"

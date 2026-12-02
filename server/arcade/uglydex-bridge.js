@@ -7,6 +7,7 @@
 
 const crypto = require("crypto");
 const { practiceSpin, PracticeError } = require("./practice");
+const { createPracticeStore } = require("./insquigniation-practice");
 
 const PREFIX = "/internal/uglydex";
 const CONTRACT_VERSION = 1;
@@ -23,7 +24,12 @@ const OPERATIONS = {
   status: { method: "GET", path: "/internal/uglydex/v1/status" },
   insquigniationSummary: { method: "GET", path: "/internal/uglydex/v1/insquigniation/summary" },
   mawPracticeSpin: { method: "POST", path: "/internal/uglydex/v1/maw/practice/spin" },
-  walletStatus: { method: "GET", path: "/internal/uglydex/v1/wallet" }
+  walletStatus: { method: "GET", path: "/internal/uglydex/v1/wallet" },
+  // v1 extension: native InSquigniation practice (no value, isolated in-memory runs)
+  insquigniationPracticeActive: { method: "GET", path: "/internal/uglydex/v1/insquigniation/practice/active" },
+  insquigniationPracticeStart: { method: "POST", path: "/internal/uglydex/v1/insquigniation/practice/start" },
+  insquigniationPracticeChoice: { method: "POST", path: "/internal/uglydex/v1/insquigniation/practice/choice" },
+  insquigniationPracticeAdvance: { method: "POST", path: "/internal/uglydex/v1/insquigniation/practice/advance" }
 };
 
 const CLAIM_KEYS = ["v", "iss", "aud", "kid", "sub", "dsc", "adm", "iat", "exp", "jti", "op", "m", "p", "bh"];
@@ -128,6 +134,15 @@ function verifyToken(header, cfg, request, nowSeconds) {
   return claims;
 }
 
+function parseJsonObject(body) {
+  try {
+    const value = JSON.parse(body.toString("utf8"));
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 function readBody(req, limit = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -173,6 +188,7 @@ function createBridge(deps = {}) {
   const now = deps.now || (() => Date.now());
   const summary = deps.summary || (async (discordId) => require("../db").getInsquigniationSummaryByDiscord(discordId));
   const spin = deps.spin || practiceSpin;
+  const practice = deps.practice || createPracticeStore({ now });
   const replay = createReplayCache(deps.capacity);
 
   const handlers = {
@@ -183,6 +199,10 @@ function createBridge(deps = {}) {
       const int = (n) => (Number.isSafeInteger(n) && n >= 0 ? n : null);
       return [200, { runs: int(value && value.runs), bestScore: int(value && value.bestScore), rank: int(value && value.rank) }];
     },
+    insquigniationPracticeActive: async (claims) => practice.active(claims),
+    insquigniationPracticeStart: async (claims, body) => { const input = parseJsonObject(body); return input ? practice.start(claims, input) : [400, { error: "Invalid request." }]; },
+    insquigniationPracticeChoice: async (claims, body) => { const input = parseJsonObject(body); return input ? practice.choice(claims, input) : [400, { error: "Invalid request." }]; },
+    insquigniationPracticeAdvance: async (claims, body) => { const input = parseJsonObject(body); return input ? practice.advance(claims, input) : [400, { error: "Invalid request." }]; },
     mawPracticeSpin: async (claims, body) => {
       let input;
       try {
@@ -237,7 +257,7 @@ function createBridge(deps = {}) {
     return true;
   }
 
-  return { handle, replay };
+  return { handle, replay, practice };
 }
 
 function isBridgePath(pathname) {

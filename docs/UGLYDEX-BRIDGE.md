@@ -15,6 +15,27 @@ Implements the Arcade half of `docs/arcade/contract.md` in GuyLeDouce/UglyDex PR
 
 No exchange, grant, credit, wager or balance operation exists. Anything else under the prefix is 401 (configured) or 404 (not configured).
 
+### v1 extension: native InSquigniation practice
+
+Four more operations, signed exactly like the first four (same header, claims, body-hash, replay and size rules; the `status` response is unchanged, so older clients see no difference):
+
+| op | request | body |
+| --- | --- | --- |
+| `insquigniationPracticeActive` | GET `/insquigniation/practice/active` | empty |
+| `insquigniationPracticeStart` | POST `/insquigniation/practice/start` | exactly `{}` |
+| `insquigniationPracticeChoice` | POST `/insquigniation/practice/choice` | `{runId,questionId,selectedOptionId}`, `selectedOptionId` may be `null` (timeout) |
+| `insquigniationPracticeAdvance` | POST `/insquigniation/practice/advance` | `{runId,action}`, action is `continue`, `cashout` or `abandon` |
+
+UglyDex's reference `arcadeOperations` table and `verifyArcadeToken` only know the original four ops, so UglyDex must add these four entries on its side (and an Arcade without this extension answers them 401).
+
+**Responses** follow the legacy `/api/run/{active,start,choice,advance}` shapes: `run` (same fields, `mode:"practice"`), `question` inside `run`, `feedback` after an answer (includes the correct option only then), `final`, `nextAction`, `cashoutAvailable`, `endCopy`. Every response also carries `practice:true, redeemable:false, scoreUnit:"practice points"` and a note. The `charmStack`/`charmFinal` field names are kept for shape compatibility; they are practice points. There is never a `payout`. End copy is rewritten so it does not mention $CHARM.
+
+**Status codes:** 200 ok; 400 invalid input (unknown or extra keys, bad types, non-`{}` start body, bad option while time remains); 404 no such active run for this identity (unknown, malformed, other owner, finished, expired); 409 wrong state (answer already given, wrong question, `continue` or `cashout` while a question is open, `cashout` when not available, start while a run is active; the 409 for start returns `activeRun`); 503 store full.
+
+**Rules (legacy, reused from `server/game-engine.js` and the verified question bank):** 15 questions from the tier plan, 60 s per question measured by the server, reward decays after a 10 s grace, dignity from no wallet is 1 so one wrong answer or timeout ends the run (half points), checkpoints 5, 8, 10, 12, 13, 14 allow cash out after a correct answer, full clear adds the clear bonus. Unlike the legacy API, the server also refuses a cash out away from a checkpoint and refuses `continue` while a question is open (so the timer cannot be reset). The answer is never sent before the question is evaluated.
+
+**Identity and isolation:** a run belongs to the verified `sub` plus `dsc` only; browser-supplied client id, mode, score, wallet or Discord id are rejected, never read. One active run per identity. Runs live in a bounded in-memory map (2,000 live runs, 2 h maximum age, finished runs dropped immediately). The module imports no database, reward, payout, cooldown or leaderboard code; nothing is written anywhere durable, so a restart ends all practice runs and the single-replica limit applies. Each operation is one synchronous state change, so concurrent duplicate answers are serialized by the event loop: exactly one is accepted. A persistent table was deliberately not added (it needs an approved design).
+
 ## Service variables (names only)
 
 | name | meaning |
@@ -56,6 +77,7 @@ Run on this branch, Node 26, 2026-12-02:
   - Handlers: identity from the token only, spoofed query rejected, invalid or unknown summary values become `null`, a database error is a generic 503 with no detail, practice spin has zero balance and no cookie.
   - Config fail-closed (404 on every internal path): secret unset, 31 characters, kid unset or invalid, audience invalid, empty env; 32-character secret works; custom audience enforced.
   - End to end on the real `server.js` as a child process, `NODE_ENV=production` with test flags set: signed status, spin and summary work; guest and spoofed headers 401; `/api/test-arcade/*` 404; bridge variables unset gives 404 on all four paths; lobby, both games, wallet, health, config, the OAuth redirect and the public practice spin unchanged.
+- `scripts/uglydex-practice-test.js` (run by `npm run bridge`): **32 passed, 0 failed.** Covers source isolation (no db or rewards imports), unanswered questions never contain the answer, labels and no payout key, a full 15-question clear that pays the legacy table plus bonus, out of dignity, checkpoint-only cash out, abandon, timer expiry and null answers, the decay formula, resume without resetting the timer, duplicate and post-final answers, input validation, ignored client identity and score, ownership across collector and Discord id, one run per identity, expiry, capacity (503), 1,000 identities, all `db` functions armed to throw during play, and over HTTP with reference-signed tokens: a full flow, cross-identity 404, 12 concurrent identical answers (exactly one accepted), 12 concurrent starts (one run), wrong method, path, body and query (401), malformed bodies (400), oversize (413), plus the real server in production mode with the public leaderboard unchanged afterwards.
 - `scripts/uglydex-bridge-pg-test.js`: the real summary SQL against a throwaway local Postgres 16 container (not Railway): **8 passed** (sums across browsers, best placement equals the public leaderboard order, unranked row, unknown id gives nulls, malformed ids and an injection string, table byte-identical afterwards).
 - Existing: `npm run check`, `smoke`, `arcade`, translation, game-logic and reward-webhook checks pass.
 
@@ -75,4 +97,4 @@ Rollout: steps above. Rollback, fastest first: unset `UGLYDEX_BRIDGE_SECRET` on 
 
 ## What UglyDex PR #128 supports
 
-InSquigniation in UglyDex is a read-only summary page (`runs`, `best score`, `rank`) from this endpoint. It does not run gameplay, interviews, rewards, claims, wallet scanning or the leaderboard. Enter The Maw is a free practice spin. This is not a full integration of either game.
+As of SHA 861faece, InSquigniation in UglyDex is a read-only summary page and Enter The Maw is a free practice spin. The native practice endpoints above are the Arcade half of a playable InSquigniation in UglyDex; the playable UI, the four `arcadeOperations` entries and a client that handles the responses must still be built in UglyDex. Rewards, claims, wallet scanning, cooldowns and the leaderboard are not part of it and stay in the standalone game.
