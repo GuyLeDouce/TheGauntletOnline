@@ -35,8 +35,9 @@ export const MUSIC_TRACKS = [
 
 export const UI_TRANSLATIONS = {
   en: {
-    title: "The InSquigniation",
+    title: "InSquigniation",
     home: "Home",
+    arcadeLobby: "Arcade Lobby",
     backToUglyDex: "Back to UglyDex",
     skipToContent: "Skip to content",
     languageLabel: "Language",
@@ -157,8 +158,9 @@ export const UI_TRANSLATIONS = {
     howStep5Copy: "Practice mode teaches the same web3 basics without Discord or a wallet scan."
   },
   fr: {
-    title: "The InSquigniation",
+    title: "InSquigniation",
     home: "Accueil",
+    arcadeLobby: "Salon de l’arcade",
     backToUglyDex: "Retour à UglyDex",
     skipToContent: "Aller au contenu",
     languageLabel: "Langue",
@@ -279,8 +281,9 @@ export const UI_TRANSLATIONS = {
     howStep5Copy: "Le mode entraînement fonctionne sans Discord ni scan de wallet."
   },
   es: {
-    title: "The InSquigniation",
+    title: "InSquigniation",
     home: "Inicio",
+    arcadeLobby: "Sala de la arcade",
     backToUglyDex: "Volver a UglyDex",
     skipToContent: "Saltar al contenido",
     languageLabel: "Idioma",

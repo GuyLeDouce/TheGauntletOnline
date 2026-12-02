@@ -1660,7 +1660,7 @@ async function init() {
 
     if (discordConnected) {
       showToast("Discord connected. InSquignito is unimpressed.");
-      history.replaceState({}, "", "/");
+      history.replaceState({}, "", window.location.pathname);
       renderApplicantScene({ sceneKey: "applicantFile" });
       return;
     }
@@ -1668,7 +1668,7 @@ async function init() {
       showToast(discordStatus === "not_configured"
         ? "Discord login is not configured yet. Ask the team to set the Discord OAuth variables."
         : "Discord login did not finish. The paperwork hissed.");
-      history.replaceState({}, "", "/");
+      history.replaceState({}, "", window.location.pathname);
     }
 
     renderMenuScene();
