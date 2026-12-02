@@ -6,34 +6,37 @@
     <title>The InSquigniation</title>
     <meta name="description" content="A Squigs Reloaded survival interview. Get hired, get roasted, stay ugly.">
     <link rel="preconnect" href="https://i.imgur.com">
-    <link rel="preload" as="image" href="/squigs-reloaded-logo.png">
-    <link rel="preload" as="image" href="/assets/nav/home.png">
-    <link rel="preload" as="image" href="/assets/nav/profile.png">
-    <link rel="preload" as="image" href="/assets/nav/leaderboard.png">
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/lilita-one-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/montserrat-latin.woff2" crossorigin>
+    <meta name="theme-color" content="#101318">
     <link rel="preload" as="image" href="https://i.imgur.com/8U7n401.png">
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body data-view="menu">
     <div class="app-shell" id="app">
+      <a class="skip-link" href="#interviewStage" data-i18n="skipToContent">Skip to content</a>
       <header class="topbar">
         <div class="brand-row">
-          <a class="brand" href="https://Squigs.io" data-nav="squigs" aria-label="Squigs Reloaded">
-            <img class="brand-logo" src="/squigs-reloaded-logo.png" alt="Squigs Reloaded" data-no-translate>
+          <a class="brand" href="https://uglydex.com/" data-nav="uglydex" aria-label="UglyDex">
+            <img class="brand-logo" src="/assets/uglydex/logo.png" alt="UglyDex" width="270" height="158" data-no-translate>
           </a>
-          <button type="button" class="nav-image-button nav-image-button--home" data-action="go-home" aria-label="Home" title="Home">
-            <img src="/assets/nav/home.png" alt="Home" data-no-translate>
-          </button>
-          <button type="button" class="nav-image-button nav-image-button--profile" data-action="show-applicant" aria-label="Applicant File" title="Applicant File">
-            <img src="/assets/nav/profile.png" alt="Applicant File" data-no-translate>
-          </button>
-          <button type="button" class="nav-image-button nav-image-button--leaderboard" data-open="leaderboard" aria-label="Leaderboard" title="Leaderboard">
-            <img src="/assets/nav/leaderboard.png" alt="Leaderboard" data-no-translate>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <button type="button" class="brand-title" data-action="go-home" aria-label="The InSquigniation">
+            <span class="brand-eyebrow" data-no-translate>Ugly Labs</span>
+            <span class="brand-name" data-no-translate>The InSquigniation</span>
           </button>
         </div>
-        <nav class="top-actions" aria-label="Primary">
+        <nav class="site-nav" aria-label="Primary">
+          <button type="button" class="nav-link" data-action="go-home" data-i18n="home">Home</button>
+          <button type="button" class="nav-link" data-action="show-applicant" data-i18n="applicantFile">Applicant File</button>
+          <button type="button" class="nav-link" data-open="leaderboard" data-i18n="leaderboard">Leaderboard</button>
+          <button type="button" class="nav-link" data-open="how" data-i18n="howItWorks">How It Works</button>
+          <button type="button" class="nav-link" data-open="claims" data-i18n="myClaims">My $CHARM Claims</button>
+        </nav>
+        <div class="top-actions">
           <div class="music-player" id="musicPlayer">
             <button type="button" class="music-toggle" id="musicToggle" data-audio-action="toggle-panel" aria-label="Music player" aria-expanded="false" aria-controls="musicPanel" title="Music player">
-              <span aria-hidden="true">MIX</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8h8V3z"/></svg>
             </button>
             <div class="music-panel" id="musicPanel" hidden>
               <p class="music-track" id="musicTrackName" data-no-translate>Music loading</p>
@@ -58,12 +61,11 @@
               <option value="es">Español</option>
             </select>
           </label>
-          <button type="button" class="text-button mobile-hidden" data-open="how" data-i18n="howItWorks">How It Works</button>
-          <button type="button" class="text-button mobile-hidden" data-open="claims" data-i18n="myClaims">My $CHARM Claims</button>
-        </nav>
+          <a class="uglydex-link" href="https://uglydex.com/" data-nav="uglydex" target="_top"><span data-i18n="backToUglyDex">Back to UglyDex</span> <span aria-hidden="true">↗</span></a>
+        </div>
       </header>
 
-      <main>
+      <main id="main">
         <section id="interviewStage" class="interview-stage" data-view="menu" data-scene="hero">
           <img
             id="sceneImage"
@@ -92,6 +94,12 @@
           </div>
         </section>
       </main>
+
+      <footer class="site-footer">
+        <a href="https://Squigs.io" data-nav="squigs" class="footer-brand" aria-label="Squigs Reloaded"><img src="/squigs-reloaded-logo.png" alt="Squigs Reloaded" height="36" data-no-translate></a>
+        <span class="footer-note" data-no-translate>Ugly Labs · Squigs Reloaded</span>
+        <a class="footer-link" href="https://uglydex.com/" data-nav="uglydex" data-no-translate>UglyDex ↗</a>
+      </footer>
 
       <div class="toast-stack" id="toastStack" aria-live="polite"></div>
     </div>

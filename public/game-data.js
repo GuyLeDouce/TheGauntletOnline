@@ -37,6 +37,8 @@ export const UI_TRANSLATIONS = {
   en: {
     title: "The InSquigniation",
     home: "Home",
+    backToUglyDex: "Back to UglyDex",
+    skipToContent: "Skip to content",
     languageLabel: "Language",
     howItWorks: "How It Works",
     leaderboard: "Leaderboard",
@@ -157,6 +159,8 @@ export const UI_TRANSLATIONS = {
   fr: {
     title: "The InSquigniation",
     home: "Accueil",
+    backToUglyDex: "Retour à UglyDex",
+    skipToContent: "Aller au contenu",
     languageLabel: "Langue",
     howItWorks: "Comment ça marche",
     leaderboard: "Classement",
@@ -277,6 +281,8 @@ export const UI_TRANSLATIONS = {
   es: {
     title: "The InSquigniation",
     home: "Inicio",
+    backToUglyDex: "Volver a UglyDex",
+    skipToContent: "Saltar al contenido",
     languageLabel: "Idioma",
     howItWorks: "Cómo funciona",
     leaderboard: "Clasificación",

@@ -759,6 +759,12 @@ function startTimer(question) {
     timerEl.textContent = `${remaining}s`;
     if (rewardEl) rewardEl.textContent = `+${rewardAtCurrentTime()} $CHARM`;
     timerEl.classList.toggle("timer-low", remaining <= 5);
+    const fill = document.getElementById("timerFill");
+    if (fill) {
+      const total = Math.max(1, question.timerSeconds * 1000);
+      fill.style.transform = `scaleX(${Math.min(1, Math.max(0, (Date.parse(question.expiresAt) - Date.now()) / total))})`;
+      fill.classList.toggle("is-low", remaining <= 5);
+    }
     if (remaining <= 0) clearInterval(state.timerHandle);
   };
   tick();
@@ -1006,6 +1012,7 @@ function renderQuestionScene(run) {
         <p class="category">${escapeHtml(question.category)}</p>
         <p class="reward-chip" id="questionReward" data-no-translate>+${question.reward} $CHARM</p>
       </div>
+      <div class="timer-bar" aria-hidden="true"><i id="timerFill"></i></div>
       <h2 data-no-translate>${escapeHtml(prompt)}</h2>
       <p class="flavor">${escapeHtml(question.flavorText || "InSquignito taps the clipboard. It leaves a stain.")}</p>
       <div class="answers">
@@ -1480,10 +1487,10 @@ function wireEvents() {
       setMusicPanelOpen(false);
     }
 
-    const navLink = event.target.closest("[data-nav='squigs']");
+    const navLink = event.target.closest("a[data-nav]");
     if (navLink) {
       event.preventDefault();
-      await leaveForUrl(navLink.href || "https://Squigs.io");
+      await leaveForUrl(navLink.href || "https://uglydex.com/");
       return;
     }
 
