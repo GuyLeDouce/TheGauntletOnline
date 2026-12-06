@@ -39,6 +39,7 @@ const APP_VERSION = "2026-07-02-language-select";
 const BUILD_ID = process.env.RAILWAY_GIT_COMMIT_SHA || process.env.SOURCE_VERSION || process.env.GIT_COMMIT || APP_VERSION;
 const ARCADE_GAME_SLUGS = new Set(["insquigniation", "enter-the-maw"]);
 const ARCADE_PAGES = new Set(["wallet"]);
+const hideStandaloneArcade = process.env.ARCADE_HIDE_STANDALONE === "1";
 const SUPPORTED_TRANSLATION_LANGUAGES = new Set(["en", "fr", "es"]);
 const translationCache = new Map();
 
@@ -745,6 +746,10 @@ const server = http.createServer(async (req, res) => {
       await uglyDexBridge.handle(req, res);
       return;
     }
+    if (hideStandaloneArcade && /^\/api\/(?:arcade|test-arcade|run)(?:\/|$)/.test(requestUrl.pathname)) {
+      sendJson(res, 404, { error: "Not found" });
+      return;
+    }
     if (requestUrl.pathname.startsWith("/api/arcade/")) {
       await handleArcadePublic(req, res, requestUrl, parseRequestBody);
       return;
@@ -756,6 +761,11 @@ const server = http.createServer(async (req, res) => {
     if (requestUrl.pathname.startsWith("/api/") || requestUrl.pathname === "/health") {
       const handled = await handleApi(req, res, requestUrl);
       if (handled) return;
+    }
+
+    if (hideStandaloneArcade) {
+      send(res, 404, "Not found");
+      return;
     }
 
     if (req.method !== "GET" && req.method !== "HEAD") {

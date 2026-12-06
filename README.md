@@ -245,3 +245,5 @@ Do not insult protected traits, race, gender, religion, sexuality, disability, h
 ## UGLY ARCADE preview
 
 The lobby at `/` links to InSquigniation (`/games/insquigniation/`) and a test-only Enter The Maw (`/games/enter-the-maw/`). See `docs/ARCADE.md` for routes, the test exchange flags and open dependencies. Run `npm run arcade` for its tests.
+
+Set `ARCADE_HIDE_STANDALONE=1` when serving the Arcade only through UglyDex. This hides the old lobby, game pages, wallet, assets and standalone gameplay endpoints. The signed UglyDex bridge, leaderboard and health check continue to work.
