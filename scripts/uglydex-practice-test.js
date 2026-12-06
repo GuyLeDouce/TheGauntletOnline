@@ -498,6 +498,7 @@ async function main() {
 
   // ---------- real server in production mode
   await e2e(ref);
+  await e2e(ref, true);
 
   for (const [state, name, message] of results) console.log(`${state === "ok" ? "ok  " : "FAIL"} ${name}${message ? " :: " + message : ""}`);
   console.log(`\n${results.length - failures} passed, ${failures} failed`);
@@ -521,10 +522,10 @@ function startRealServer(env) {
   });
 }
 
-async function e2e(ref) {
+async function e2e(ref, hideStandalone = false) {
   const SECRET = "t".repeat(16) + "s".repeat(16) + "-fixture-secret-not-real";
   const KID = "kid-2026-a";
-  const live = await startRealServer({ NODE_ENV: "production", UGLYDEX_BRIDGE_SECRET: SECRET, UGLYDEX_BRIDGE_KEY_ID: KID });
+  const live = await startRealServer({ NODE_ENV: "production", UGLYDEX_BRIDGE_SECRET: SECRET, UGLYDEX_BRIDGE_KEY_ID: KID, ARCADE_HIDE_STANDALONE: hideStandalone ? "1" : "0" });
   const get = (p) => new Promise((resolve, reject) => http.get({ host: "127.0.0.1", port: live.port, path: p }, (res) => { const c = []; res.on("data", (d) => c.push(d)); res.on("end", () => resolve({ status: res.statusCode, json: (() => { try { return JSON.parse(Buffer.concat(c)); } catch { return null; } })() })); }).on("error", reject));
   function call(op, body) {
     const def = OPERATIONS[op];
@@ -541,7 +542,7 @@ async function e2e(ref) {
     });
   }
   try {
-    await check("e2e production: a native practice interview runs on the real server and touches no leaderboard or payouts", async () => {
+    await check(`e2e production: signed practice works with the standalone Arcade ${hideStandalone ? "hidden" : "public"}`, async () => {
       const before = await get("/api/leaderboard?period=all-time");
       let r = await call("insquigniationPracticeStart");
       assert.strictEqual(r.status, 200);
@@ -555,12 +556,23 @@ async function e2e(ref) {
       assert.deepStrictEqual(after.json, before.json);
       assert.strictEqual((await call("insquigniationPracticeActive")).json.run, null);
     });
-    await check("e2e production: legacy public run API and game route still work", async () => {
-      assert.strictEqual((await get("/games/insquigniation/")).status, 200);
-      assert.strictEqual((await get("/api/config")).status, 200);
-      const bad = await get("/api/run/active?clientId=not-valid");
-      assert.strictEqual(bad.status, 400);
-    });
+    if (hideStandalone) {
+      await check("e2e production: no public Arcade lobby, game, assets or run endpoints", async () => {
+        for (const route of ["/", "/?discord=connected", "/wallet/", "/games/insquigniation/", "/games/enter-the-maw/index.html", "/game-data.js", "/api/run/active", "/api/arcade/status", "/api/test-arcade/status", "/api/unknown"]) {
+          assert.strictEqual((await get(route)).status, 404, route);
+        }
+        assert.strictEqual((await get("/internal/uglydex/v1/status")).status, 401);
+        assert.strictEqual((await call("status")).status, 200);
+        assert.strictEqual((await get("/health")).status, 200);
+      });
+    } else {
+      await check("e2e production: legacy public run API and game route still work", async () => {
+        assert.strictEqual((await get("/games/insquigniation/")).status, 200);
+        assert.strictEqual((await get("/api/config")).status, 200);
+        const bad = await get("/api/run/active?clientId=not-valid");
+        assert.strictEqual(bad.status, 400);
+      });
+    }
   } finally {
     live.child.kill();
   }
